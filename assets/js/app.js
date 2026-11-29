@@ -58,6 +58,15 @@ const epsOfChapter = cid => allEps().filter(e => e.chapter === cid);
 function epIndex(ep) { return allEps().findIndex(e => e.id === ep.id); }
 const chapterStampChar = c => c.title.replace(/害虫|·.*$/, "").charAt(0);
 
+/* WORLD 编号:大类序号-大类内集数序号(组内重新编号,数据层零改动,
+   序号随 chapters 声明顺序固定,新增大类不会打乱已有编号) */
+function worldNoOf(ch) { return course().chapters.findIndex(c => c.id === ch.id) + 1; }
+function epWorldLabel(ep) {
+  const ch = chapterOf(ep);
+  if (!ch) return String(ep.no);
+  return `${worldNoOf(ch)}-${epsOfChapter(ch.id).indexOf(ep) + 1}`;
+}
+
 /* ---------- 声音版本(同一集可有多位主播) ---------- */
 /* 每集可带 voices: [{id,label,audio,duration}...];没带就退化为单一 main 声音。
    听众的偏好全局记在 senpod.voice(同倍速逻辑);某集没有该声音时回落默认版。
@@ -119,6 +128,23 @@ function render() {
 }
 
 /* ---------- 首页 ---------- */
+
+/* 像素小虫(吉祥物占位;用户像素小人 PNG 就位后替换此处) */
+const MASCOT_SVG = `<svg width="110" height="97" viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true">
+  <g fill="#1e2a5a">
+    <rect x="4" y="0" width="1" height="2"/><rect x="11" y="0" width="1" height="2"/>
+    <rect x="5" y="2" width="2" height="1"/><rect x="9" y="2" width="2" height="1"/>
+    <rect x="2" y="12" width="1" height="1"/><rect x="5" y="12" width="1" height="1"/>
+    <rect x="10" y="12" width="1" height="1"/><rect x="13" y="12" width="1" height="1"/>
+    <rect x="4" y="3" width="8" height="2"/>
+  </g>
+  <rect x="3" y="5" width="10" height="7" fill="#209cee"/>
+  <rect x="7" y="5" width="2" height="7" fill="#1e2a5a"/>
+  <rect x="4" y="6" width="2" height="2" fill="#f7d51d"/>
+  <rect x="10" y="6" width="2" height="2" fill="#f7d51d"/>
+  <rect x="3" y="5" width="10" height="1" fill="#0f6ac2"/>
+</svg>`;
+
 function renderHome() {
   document.title = "简听大学 · 在耳机里上大学";
   const c = course();
@@ -126,42 +152,89 @@ function renderHome() {
   const plannedChapters = c.chapters.filter(ch => epsOfChapter(ch.id).length === 0);
   const totalEps = allEps().length;
   const doneCount = allEps().filter(e => doneOf(e.id)).length;
-  const pct = totalEps ? Math.round(doneCount / totalEps * 100) : 0;
   const recent = recentGet();
   const recentEp = recent ? epById(recent.epId) : null;
-  const latestEp = allEps()[allEps().length - 1];
+  const showResume = !!(recentEp && posOf(recentEp.id) > 5 && !doneOf(recentEp.id));
+  const firstEp = allEps().find(e => !doneOf(e.id)) || allEps()[0];
 
   app.innerHTML = `
     <section class="hero">
-      ${stampSvg("", "stamp hero-seal")}
-      <h1>简听大学</h1>
-      <div class="latin-motto">把复习装进耳机 · SENPOD</div>
-      <div class="hero-rule"></div>
+      <div class="hero-copy px-box">
+        <span class="badge">简听大学·SENPOD</span>
+        <h1>在耳机里上大学</h1>
+        <p class="byline">MADE BY SENJAY</p>
+        <div class="cta-row">
+          ${showResume
+            ? `<a class="px-btn primary" href="#/episode/${recentEp.id}" data-ep-play="${recentEp.id}">▶ 继续收听</a>`
+            : `<a class="px-btn primary" href="#/episode/${firstEp.id}" data-ep-play="${firstEp.id}">▶ 开始复习</a>`}
+          <a class="px-btn alt" href="#/course/${c.id}">查看全部节目</a>
+        </div>
+      </div>
+      <figure class="mascot">${MASCOT_SVG}<figcaption>像素小人占位<br>PNG 就位即换</figcaption></figure>
     </section>
-    ${recentEp && posOf(recentEp.id) > 5 && !doneOf(recentEp.id) ? resumeCard(recentEp, recent.pos) : ""}
-    <div class="section-label">院系 · 课程</div>
-    <a class="course-card" href="#/course/${c.id}">
-      <div class="course-card-top">
-        <h2>${esc(c.title)}</h2>
-        <span class="course-badge">${esc(c.term || "复习中")}</span>
-      </div>
-      <p>${esc(c.description)}</p>
-      <div class="course-meta">
-        <span>${liveChapters.length} 章在修</span>
-        <span class="meter"><i style="width:${pct}%"></i></span>
-        <span>${doneCount}/${totalEps} 集</span>
-      </div>
-    </a>
-    <div class="section-label">最新上架</div>
-    ${latestEp ? `<ul class="ep-list" style="background:var(--paper-hi);border:1px solid var(--rule-soft);border-radius:14px;box-shadow:var(--shadow);padding:6px 10px">${epRowHtml(latestEp)}</ul>` : ""}
+    ${showResume ? resumeCard(recentEp, recent.pos) : ""}
+    <div class="section-label">我的课程</div>
+    <div class="courses">
+      <a class="course px-box" href="#/course/${c.id}">
+        <span class="cq">虫</span>
+        <span><b>${esc(c.title)}</b><small>${liveChapters.length} 大类 · ${totalEps} 集 · 已通关 ${doneCount}/${totalEps}</small></span>
+      </a>
+      <span class="course px-box locked" aria-hidden="true">
+        <span class="cq">?</span>
+        <span><b>???</b><small>下一门课 · 敬请期待</small></span>
+      </span>
+    </div>
+    ${liveChapters.map(ch => worldSection(ch)).join("")}
     ${plannedChapters.length ? `
-      <div class="section-label">即将开课</div>
+      <div class="section-label">备课本 · 计划中</div>
       <div class="roadmap">${plannedChapters.map(ch => `<span class="tag">${esc(ch.title)}</span>`).join("")}</div>
     ` : ""}
   `;
-  bindEpRows();
   bindResumeCards();
-  $(".hero-seal").innerHTML = `<svg viewBox="0 0 44 44"><rect x="1.5" y="1.5" width="41" height="41" rx="9" fill="#55704d"/><text x="22" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#fdf9ef" font-family="Noto Serif SC,Songti SC,serif">简听</text></svg>`;
+  bindVoiceChips();
+}
+
+/* WORLD 节目单:大类分组 + 组内编号 + 通关格 */
+function worldSection(ch) {
+  const eps = epsOfChapter(ch.id);
+  const done = eps.filter(e => doneOf(e.id)).length;
+  const blocks = eps.map(e => doneOf(e.id) ? `<i class="ok"></i>` : `<i></i>`).join("");
+  return `
+  <div class="world-head" id="world-${esc(ch.id)}">
+    <span class="world-tag">WORLD ${worldNoOf(ch)}</span><h2>${esc(ch.title)}</h2><span class="rule"></span>
+    <span class="world-done">${blocks}通关 ${done}/${eps.length}</span>
+  </div>
+  <div class="ep-cards">${eps.map(worldEpCard).join("")}</div>`;
+}
+
+function worldEpCard(ep) {
+  const dur = fmtTime(epDur(ep.id));
+  const pos = posOf(ep.id);
+  const done = doneOf(ep.id);
+  const pct = Math.min(100, Math.round(pos / epDur(ep.id) * 100));
+  const vs = voicesOf(ep);
+  const chips = vs.length > 1
+    ? vs.map(v => `<button class="chip${v.id === curVoice(ep).id ? " active" : ""}" data-voice-chip="${ep.id}:${v.id}">${esc(v.label || "学长版")}</button>`).join("")
+    : `<span class="chip active">${esc(vs[0].label || "学长版")}</span>`;
+  return `
+  <article class="ep-card px-box">
+    ${done ? `<span class="clear-stamp">★ CLEAR</span>` : ""}
+    <div class="ep-top"><span class="ep-no">${epWorldLabel(ep)}</span><h3><a href="#/episode/${ep.id}">${esc(ep.title)}</a></h3></div>
+    <div class="ep-meta"><span>${dur}</span><span>${esc(ep.points || "")}</span></div>
+    <div class="px-progress" style="--w:${pct}%"><i></i></div>
+    <div class="chips">${chips}</div>
+  </article>`;
+}
+
+/* 首页声音 chip(多声音集):点击即切全局偏好并重绘当前页 */
+function bindVoiceChips() {
+  $$("[data-voice-chip]", app).forEach(btn => {
+    btn.addEventListener("click", () => {
+      const [epId, vId] = btn.dataset.voiceChip.split(":");
+      switchVoice(epId, vId);
+      render();
+    });
+  });
 }
 
 function resumeCard(ep, pos) {
@@ -222,6 +295,7 @@ function chapterCard(ch) {
     <a href="#/chapter/${ch.id}" class="chapter-title-wrap" style="text-decoration:none">
       <header>
         <span class="chapter-title">
+          <span class="world-tag">WORLD ${worldNoOf(ch)}</span>
           ${stampSvg(esc(chapterStampChar(ch)))}
           <span>
             <strong>${esc(ch.title)}</strong>
@@ -245,7 +319,7 @@ function renderChapter(cid) {
   app.innerHTML = `
     <div class="page-head">
       <a class="crumb" href="#/course/${course().id}">${esc(course().title)} /</a>
-      <h1>${esc(ch.title)}</h1>
+      <h1><span class="world-tag">WORLD ${worldNoOf(ch)}</span> ${esc(ch.title)}</h1>
       <p class="sub">${done}/${eps.length} 已听 · 每虫一集,逐个击破</p>
     </div>
     <div class="section-label">本章播客</div>
@@ -268,7 +342,7 @@ function epRowHtml(ep) {
     : (pos > 5 ? `<span>${fmtTime(pos)} / ${dur}</span><span class="ep-progress"><i style="width:${pct}%"></i></span>` : `<span>${dur}</span>`);
   return `
   <li><a class="ep-row" href="#/episode/${ep.id}">
-    <span class="ep-no">${ep.no}</span>
+    <span class="ep-no">${epWorldLabel(ep)}</span>
     <span class="ep-main">
       <strong>${esc(ep.title)}</strong>
       <small>${esc(ch ? ch.title : "")}${ep.points ? " · " + esc(ep.points) : ""}</small>

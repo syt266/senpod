@@ -1,14 +1,15 @@
 /* 简听大学 senpod — Service Worker
    预缓存应用壳;音频走 cache-first(离线听);其余资源 stale-while-revalidate。
    发新内容时把 VERSION 号 +1。 */
-const VERSION = "senpod-v10";
+const VERSION = "senpod-v11";
 /* 音频全量缓冲备忘(命中缓存切分片时避免每个 Range 请求都重读整个文件) */
 const audioBufs = new Map();
 const SHELL = [
   "index.html",
   "assets/css/style.css",
   "assets/js/app.js",
-  "assets/fonts/noto-serif-sc.css",
+  "assets/fonts/fusion-pixel/index.css",
+  "assets/fonts/fusion-pixel/files/fusion-pixel-12px-proportional-sc-latin-400-normal.woff2",
   "data/episodes.json",
   "manifest.webmanifest",
   "assets/icons/favicon.svg",

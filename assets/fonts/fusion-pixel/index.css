@@ -1,0 +1,9 @@
+/* fusion-pixel-12px-proportional-sc · TakWolf · OFL-1.1(见 LICENSE)
+   全量简体中文,单 woff2;仓库内已裁掉 woff 回退(现代浏览器均支持 woff2) */
+@font-face {
+  font-family: 'Fusion Pixel 12px Proportional SC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./files/fusion-pixel-12px-proportional-sc-latin-400-normal.woff2) format('woff2');
+}

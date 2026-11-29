@@ -12,13 +12,13 @@
       "description": "学长划重点式复习播客:先抛考题再讲解,每虫一集,配文稿与考点速查。",
       "chapters": [
         {
-          "id": "dixia",
-          "title": "地下害虫",
+          "id": "shuidao",
+          "title": "水稻害虫",
           "status": "live"
         },
         {
-          "id": "shuidao",
-          "title": "水稻害虫",
+          "id": "dixia",
+          "title": "地下害虫",
           "status": "live"
         },
         {
