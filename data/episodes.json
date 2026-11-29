@@ -14,7 +14,7 @@
         {
           "id": "dixia",
           "title": "地下害虫",
-          "status": "planned"
+          "status": "live"
         },
         {
           "id": "shuidao",
@@ -85,6 +85,20 @@
       "duration": 425,
       "audio": "audio/ep003-dao-zong-juan-ye-ming.mp3",
       "transcript": "transcripts/html/ep003-dao-zong-juan-ye-ming.html",
+      "date": "2026-11-29"
+    },
+    {
+      "id": "ep004",
+      "no": 4,
+      "course": "agri-ento",
+      "chapter": "dixia",
+      "title": "地老虎",
+      "subtitle": "地下害虫头号战犯",
+      "latin": "Agrotis ypsilon · A. segetum · A. tokionis",
+      "points": "考点 21~26",
+      "duration": 469,
+      "audio": "audio/ep004-di-lao-hu.mp3",
+      "transcript": "transcripts/html/ep004-di-lao-hu.html",
       "date": "2026-11-29"
     }
   ]
