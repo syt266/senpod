@@ -22,17 +22,19 @@
 
 ### 同一集加第二个声音
 
-集对象加 `voices` 数组即可,单集页/播放面板会出现声音切换 chip(只有一个声音时不显示):
+集对象加 `voices` 数组即可,首页集卡/单集页/播放面板都会出现声音切换 chip(只有一个声音时不显示切换):
 
 ```json
 "voices": [
-  { "id": "senjay", "label": "学长版", "audio": "audio/xxx.mp3", "duration": 563 },
-  { "id": "zhi", "label": "栀版", "audio": "audio/xxx-zhi.mp3", "duration": 50 }
+  { "id": "main", "label": "杨田版", "audio": "audio/xxx.mp3", "duration": 563 },
+  { "id": "rongzhi", "label": "荣老师版", "audio": "audio/xxx-rongzhi.mp3", "duration": 565 },
+  { "id": "liudichang", "label": "刘DC版", "audio": "audio/xxx-liudichang.mp3", "duration": 550 }
 ]
 ```
 
+- 首条 id 必须是 `main`(沿用旧进度键,老听众进度不丢);朋友版时长用 `afinfo` 实测
 - 听众的声音偏好全局记忆(`senpod.voice`),某集没有该声音时自动回落默认版
-- 每个声音的进度和离线缓存分开记;默认版沿用旧键,老听众进度不丢
+- 每个声音的进度和离线缓存分开记
 - 不写 `voices` 的集行为完全不变(单一 main 声音)
 
 ## 字体

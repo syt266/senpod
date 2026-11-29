@@ -61,9 +61,21 @@
       "voices": [
         {
           "id": "main",
-          "label": "学长版",
+          "label": "杨田版",
           "audio": "audio/ep001-dao-fei-shi.mp3",
           "duration": 563
+        },
+        {
+          "id": "rongzhi",
+          "label": "荣老师版",
+          "audio": "audio/ep001-dao-fei-shi-rongzhi.mp3",
+          "duration": 565
+        },
+        {
+          "id": "liudichang",
+          "label": "刘DC版",
+          "audio": "audio/ep001-dao-fei-shi-liudichang.mp3",
+          "duration": 550
         }
       ]
     },
@@ -83,9 +95,21 @@
       "voices": [
         {
           "id": "main",
-          "label": "学长版",
+          "label": "杨田版",
           "audio": "audio/ep002-shui-dao-ming-chong.mp3",
           "duration": 958
+        },
+        {
+          "id": "rongzhi",
+          "label": "荣老师版",
+          "audio": "audio/ep002-shui-dao-ming-chong-rongzhi.mp3",
+          "duration": 963
+        },
+        {
+          "id": "liudichang",
+          "label": "刘DC版",
+          "audio": "audio/ep002-shui-dao-ming-chong-liudichang.mp3",
+          "duration": 935
         }
       ]
     },
@@ -105,9 +129,21 @@
       "voices": [
         {
           "id": "main",
-          "label": "学长版",
+          "label": "杨田版",
           "audio": "audio/ep003-dao-zong-juan-ye-ming.mp3",
           "duration": 425
+        },
+        {
+          "id": "rongzhi",
+          "label": "荣老师版",
+          "audio": "audio/ep003-dao-zong-juan-ye-ming-rongzhi.mp3",
+          "duration": 427
+        },
+        {
+          "id": "liudichang",
+          "label": "刘DC版",
+          "audio": "audio/ep003-dao-zong-juan-ye-ming-liudichang.mp3",
+          "duration": 417
         }
       ]
     },
@@ -120,16 +156,28 @@
       "subtitle": "地下害虫头号战犯",
       "latin": "Agrotis ypsilon · A. segetum · A. tokionis",
       "points": "考点 21~26",
-      "duration": 474,
+      "duration": 473,
       "audio": "audio/ep004-di-lao-hu.mp3",
       "transcript": "transcripts/html/ep004-di-lao-hu.html",
       "date": "2026-11-29",
       "voices": [
         {
           "id": "main",
-          "label": "学长版",
+          "label": "杨田版",
           "audio": "audio/ep004-di-lao-hu.mp3",
           "duration": 473
+        },
+        {
+          "id": "rongzhi",
+          "label": "荣老师版",
+          "audio": "audio/ep004-di-lao-hu-rongzhi.mp3",
+          "duration": 475
+        },
+        {
+          "id": "liudichang",
+          "label": "刘DC版",
+          "audio": "audio/ep004-di-lao-hu-liudichang.mp3",
+          "duration": 464
         }
       ]
     }
