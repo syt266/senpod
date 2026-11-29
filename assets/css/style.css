@@ -147,10 +147,7 @@ button { font-family: inherit; }
 
 /* ---------- 首页 Hero ---------- */
 
-.hero {
-  display: grid; grid-template-columns: 1fr auto; gap: 20px;
-  align-items: stretch; padding: 26px 0 0;
-}
+.hero { padding: 26px 0 0; }
 .hero-copy { padding: 20px 20px 22px; }
 .badge {
   display: inline-block; border: 3px solid var(--ink); background: var(--yellow);
@@ -172,13 +169,12 @@ button { font-family: inherit; }
 .px-btn.primary { background: var(--accent); color: var(--accent-text); }
 .px-btn.alt { background: var(--yellow); color: var(--ink); }
 
-.mascot {
-  width: 200px; padding: 12px; margin: 0;
-  display: grid; place-items: center; align-content: center; gap: 8px;
-  border: 4px dashed var(--ink); background: transparent; box-shadow: none;
-  text-align: center;
+/* 扉页插图(像素小人五人组) */
+.hero-pic { margin: 20px 0 0; padding: 10px 10px 6px; }
+.hero-pic img { display: block; width: 100%; height: auto; image-rendering: auto; }
+.hero-pic figcaption {
+  text-align: center; color: var(--ink-2); padding-top: 6px; letter-spacing: 0.2em;
 }
-.mascot figcaption { font-size: 12px; color: var(--ink-3); }
 
 /* ---------- 我的课程 ---------- */
 
@@ -687,8 +683,6 @@ button { font-family: inherit; }
 
 @media (max-width: 640px) {
   .page { padding-top: 14px; }
-  .hero { grid-template-columns: 1fr; }
-  .mascot { width: 100%; }
   .ep-cards { grid-template-columns: 1fr; }
   .hero h1 { font-size: 24px; }
   .ep-head { gap: 13px; }

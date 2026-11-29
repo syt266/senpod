@@ -129,22 +129,6 @@ function render() {
 
 /* ---------- 首页 ---------- */
 
-/* 像素小虫(吉祥物占位;用户像素小人 PNG 就位后替换此处) */
-const MASCOT_SVG = `<svg width="110" height="97" viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true">
-  <g fill="#1e2a5a">
-    <rect x="4" y="0" width="1" height="2"/><rect x="11" y="0" width="1" height="2"/>
-    <rect x="5" y="2" width="2" height="1"/><rect x="9" y="2" width="2" height="1"/>
-    <rect x="2" y="12" width="1" height="1"/><rect x="5" y="12" width="1" height="1"/>
-    <rect x="10" y="12" width="1" height="1"/><rect x="13" y="12" width="1" height="1"/>
-    <rect x="4" y="3" width="8" height="2"/>
-  </g>
-  <rect x="3" y="5" width="10" height="7" fill="#209cee"/>
-  <rect x="7" y="5" width="2" height="7" fill="#1e2a5a"/>
-  <rect x="4" y="6" width="2" height="2" fill="#f7d51d"/>
-  <rect x="10" y="6" width="2" height="2" fill="#f7d51d"/>
-  <rect x="3" y="5" width="10" height="1" fill="#0f6ac2"/>
-</svg>`;
-
 function renderHome() {
   document.title = "简听大学 · 在耳机里上大学";
   const c = course();
@@ -170,8 +154,11 @@ function renderHome() {
           <a class="px-btn alt" href="#/course/${c.id}">查看全部节目</a>
         </div>
       </div>
-      <figure class="mascot">${MASCOT_SVG}<figcaption>像素小人占位<br>PNG 就位即换</figcaption></figure>
     </section>
+    <figure class="hero-pic px-box">
+      <img src="assets/hero.webp" alt="五个像素小孩:中间的小孩戴上耳机捧书入定,头顶 SenPod 云朵徽章" width="1536" height="1024" loading="eager">
+      <figcaption>戴上耳机 · 复习入定</figcaption>
+    </figure>
     ${showResume ? resumeCard(recentEp, recent.pos) : ""}
     <div class="section-label">我的课程</div>
     <div class="courses">
