@@ -133,13 +133,22 @@ function renderHome() {
   document.title = "简听大学 · 在耳机里上大学";
   const c = course();
   const liveChapters = c.chapters.filter(ch => epsOfChapter(ch.id).length > 0);
-  const plannedChapters = c.chapters.filter(ch => epsOfChapter(ch.id).length === 0);
   const totalEps = allEps().length;
   const doneCount = allEps().filter(e => doneOf(e.id)).length;
   const recent = recentGet();
   const recentEp = recent ? epById(recent.epId) : null;
   const showResume = !!(recentEp && posOf(recentEp.id) > 5 && !doneOf(recentEp.id));
   const firstEp = allEps().find(e => !doneOf(e.id)) || allEps()[0];
+  const worldRows = liveChapters.map(ch => {
+    const eps = epsOfChapter(ch.id);
+    const blocks = eps.map(e => doneOf(e.id) ? `<i class="ok"></i>` : `<i></i>`).join("");
+    const d = eps.filter(e => doneOf(e.id)).length;
+    return `
+    <span class="shelf-world">
+      <span class="world-tag">WORLD ${worldNoOf(ch)}</span><b>${esc(ch.title)}</b>
+      <span class="mini-blocks">${blocks}</span><small>${d}/${eps.length}</small>
+    </span>`;
+  }).join("");
 
   app.innerHTML = `
     <section class="hero">
@@ -162,20 +171,27 @@ function renderHome() {
     ${showResume ? resumeCard(recentEp, recent.pos) : ""}
     <div class="section-label">我的课程</div>
     <div class="courses">
-      <a class="course px-box" href="#/course/${c.id}">
-        <span class="cq">虫</span>
-        <span><b>${esc(c.title)}</b><small>${liveChapters.length} 大类 · ${totalEps} 集 · 已通关 ${doneCount}/${totalEps}</small></span>
+      <a class="shelf-course px-box" href="#/course/${c.id}">
+        <span class="shelf-top">
+          <span class="shelf-cq">虫</span>
+          <span class="shelf-title">
+            <b>${esc(c.title)}</b>
+            <small>${esc(c.description)}</small>
+          </span>
+          ${c.term ? `<span class="course-badge">${esc(c.term)}</span>` : ""}
+        </span>
+        <span class="shelf-worlds">${worldRows}</span>
+        <span class="shelf-bottom">
+          <span class="meter"><i style="width:${totalEps ? Math.round(doneCount / totalEps * 100) : 0}%"></i></span>
+          <small>已通关 ${doneCount}/${totalEps}</small>
+          <span class="px-btn primary shelf-go">进入世界 ▶</span>
+        </span>
       </a>
       <span class="course px-box locked" aria-hidden="true">
         <span class="cq">?</span>
         <span><b>???</b><small>下一门课 · 敬请期待</small></span>
       </span>
     </div>
-    ${liveChapters.map(ch => worldSection(ch)).join("")}
-    ${plannedChapters.length ? `
-      <div class="section-label">备课本 · 计划中</div>
-      <div class="roadmap">${plannedChapters.map(ch => `<span class="tag">${esc(ch.title)}</span>`).join("")}</div>
-    ` : ""}
   `;
   bindResumeCards();
   bindVoiceChips();
@@ -256,22 +272,42 @@ function renderCourse(cid) {
   const live = c.chapters.filter(ch => epsOfChapter(ch.id).length > 0);
   const planned = c.chapters.filter(ch => epsOfChapter(ch.id).length === 0);
 
+  const totalAll = allEps().length;
+  const doneAll = allEps().filter(e => doneOf(e.id)).length;
+  const jumpChips = live.map(ch =>
+    `<button class="chip" data-jump="world-${esc(ch.id)}">WORLD ${worldNoOf(ch)} ${esc(ch.title)}</button>`
+  ).join("");
+
   app.innerHTML = `
     <div class="page-head">
       <a class="crumb" href="#/">简听大学 /</a>
-      <h1>${esc(c.title)}</h1>
-      <p class="sub">${esc(c.description)}</p>
+      <div class="head-row">
+        <h1>${esc(c.title)}</h1>
+        ${c.term ? `<span class="course-badge">${esc(c.term)}</span>` : ""}
+      </div>
+      <p class="byline">MADE BY SENJAY</p>
     </div>
     ${recentEp && posOf(recentEp.id) > 5 && !doneOf(recentEp.id) ? resumeCard(recentEp, recent.pos) : ""}
-    <div class="section-label">章节目录</div>
-    ${live.map(ch => chapterCard(ch)).join("")}
+    <div class="course-facts">
+      <span>${live.length} 大类</span><span>${totalAll} 集</span>
+      <span class="kao">已通关 ${doneAll}/${totalAll}</span>
+      <span class="meter"><i style="width:${totalAll ? Math.round(doneAll / totalAll * 100) : 0}%"></i></span>
+    </div>
+    ${live.length > 1 ? `<div class="world-jump">${jumpChips}</div>` : ""}
+    ${live.map(ch => worldSection(ch)).join("")}
     ${planned.length ? `
       <div class="section-label">备课本 · 计划中</div>
       <div class="roadmap">${planned.map(ch => `<span class="tag">${esc(ch.title)}</span>`).join("")}</div>
     ` : ""}
   `;
-  bindEpRows();
+  $$("[data-jump]", app).forEach(btn => {
+    btn.addEventListener("click", () => {
+      const el = document.getElementById(btn.dataset.jump);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
   bindResumeCards();
+  bindVoiceChips();
 }
 
 function chapterCard(ch) {

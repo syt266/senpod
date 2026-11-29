@@ -155,7 +155,8 @@ button { font-family: inherit; }
   padding: 2px 14px; margin-bottom: 12px; -webkit-font-smoothing: none;
 }
 .hero h1 { margin: 0; font-size: 36px; line-height: 1.4; letter-spacing: 0.06em; }
-.hero .byline { margin: 6px 0 14px; color: #7c8cb4; letter-spacing: 0.18em; }
+.byline { color: #7c8cb4; letter-spacing: 0.18em; margin: 2px 0 0; }
+.hero .byline { margin: 6px 0 14px; }
 .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
 
 .px-btn {
@@ -176,12 +177,52 @@ button { font-family: inherit; }
   text-align: center; color: var(--ink-2); padding-top: 6px; letter-spacing: 0.2em;
 }
 
-/* ---------- 我的课程 ---------- */
+/* ---------- 我的课程(书架:课程卡=游戏卡带大卡) ---------- */
 
 .courses { display: flex; gap: 16px; margin-top: 4px; flex-wrap: wrap; }
+.shelf-course {
+  display: block; flex: 1 1 100%;
+  padding: 16px 18px 18px; text-decoration: none; cursor: pointer;
+}
+.shelf-course:hover { background: var(--panel-lo); }
+.shelf-course:active { transform: translate(4px, 4px); box-shadow: none; }
+.shelf-top { display: flex; align-items: center; gap: 14px; }
+.shelf-cq {
+  width: 52px; height: 52px; flex: none;
+  border: 3px solid var(--ink); background: var(--yellow); color: #111;
+  display: grid; place-items: center; font-size: 24px;
+  box-shadow: var(--px-shadow-sm);
+}
+.shelf-title { flex: 1; min-width: 0; }
+.shelf-title b { display: block; font-size: 24px; line-height: 1.4; letter-spacing: 0.02em; }
+.shelf-title small { display: block; color: var(--ink-2); font-size: 12px; line-height: 1.8; text-align: left; }
+.shelf-worlds { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.shelf-world {
+  display: flex; align-items: center; gap: 10px;
+  border: 3px solid var(--rule-soft); padding: 4px 10px;
+}
+.shelf-world .world-tag { padding: 0 8px; }
+.shelf-world b { flex: 1; min-width: 0; text-align: left; line-height: 1.8; font-size: 12px; }
+.mini-blocks { display: flex; gap: 4px; flex: none; }
+.mini-blocks i { width: 10px; height: 10px; border: 2px solid var(--ink); background: var(--panel); }
+.mini-blocks i.ok { background: var(--accent); }
+.shelf-world small { color: var(--ink-3); font-size: 12px; flex: none; }
+.shelf-bottom { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.shelf-bottom .meter { flex: 1; height: 12px; border: 3px solid var(--ink); background: var(--panel); overflow: hidden; position: relative; }
+.shelf-bottom .meter > i {
+  position: absolute; inset: 0 auto 0 0; width: 0%;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 12px);
+}
+.shelf-bottom .meter > i::after {
+  content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 4px; background: var(--yellow);
+}
+.shelf-bottom small { color: var(--ink-3); font-size: 12px; flex: none; }
+.shelf-go { flex: none; }
+/* 空课程位(神秘方块) */
 .course {
   display: flex; align-items: center; gap: 12px; padding: 12px 16px;
   font: inherit; cursor: pointer; text-decoration: none;
+  flex: 1 1 340px; max-width: 50%;
 }
 .course .cq {
   width: 40px; height: 40px; flex: none;
@@ -192,7 +233,22 @@ button { font-family: inherit; }
 .course b { display: block; font-size: 12px; text-align: left; }
 .course small { display: block; font-size: 12px; color: var(--ink-2); text-align: left; }
 .course.locked { background: transparent; border-style: dashed; box-shadow: none; cursor: default; }
-.course.locked .cq { font-size: 24px; }
+.course.locked .cq { font-size: 24px; box-shadow: none; background: var(--panel-lo); }
+
+/* 课程页统计条 + WORLD 跳转 */
+.course-facts { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 0; align-items: center; }
+.course-facts span {
+  font-size: 12px; color: var(--ink-2);
+  border: 3px solid var(--rule); padding: 0 10px; background: var(--panel);
+}
+.course-facts span.kao { border-color: var(--ink); color: #111; background: var(--yellow); }
+.course-facts .meter { flex: 1 1 160px; height: 12px; border: 3px solid var(--ink); background: var(--panel); overflow: hidden; position: relative; }
+.course-facts .meter > i {
+  position: absolute; inset: 0 auto 0 0; width: 0%;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 12px);
+}
+.head-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.world-jump { display: flex; flex-wrap: wrap; gap: 9px; margin: 14px 0 0; }
 
 /* ---------- WORLD 分区 ---------- */
 
@@ -693,6 +749,8 @@ button { font-family: inherit; }
   .chapter-card > header { padding: 13px 14px; }
   .sheet { padding-left: 18px; padding-right: 18px; }
   .courses { flex-direction: column; }
+  .course.locked { max-width: 100%; }
+  .shelf-top { flex-wrap: wrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
