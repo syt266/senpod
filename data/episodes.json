@@ -72,6 +72,20 @@
       "audio": "audio/ep002-shui-dao-ming-chong.mp3",
       "transcript": "transcripts/html/ep002-shui-dao-ming-chong.html",
       "date": "2026-11-29"
+    },
+    {
+      "id": "ep003",
+      "no": 3,
+      "course": "agri-ento",
+      "chapter": "shuidao",
+      "title": "稻纵卷叶螟",
+      "subtitle": "迁飞候鸟·卷叶裁缝",
+      "latin": "Cnaphalocrocis medinalis",
+      "points": "考点 34~36 + 习题 17~24",
+      "duration": 425,
+      "audio": "audio/ep003-dao-zong-juan-ye-ming.mp3",
+      "transcript": "transcripts/html/ep003-dao-zong-juan-ye-ming.html",
+      "date": "2026-11-29"
     }
   ]
 }
