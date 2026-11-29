@@ -616,7 +616,9 @@ function onTime() {
   const pct = (a.currentTime / dur) * 100;
   const pbBar = $("#pb-progress"); if (pbBar) pbBar.style.width = pct + "%";
   const pbSub = $("#pb-sub");
-  if (pbSub) pbSub.textContent = `听到 ${fmtTime(a.currentTime)} / ${fmtTime(dur)}`;
+  if (pbSub) pbSub.textContent = (a.readyState < 3 && !a.paused)
+    ? `缓冲中… ${fmtTime(a.currentTime)} / ${fmtTime(dur)}`
+    : `听到 ${fmtTime(a.currentTime)} / ${fmtTime(dur)}`;
   const pageSlider = $(".seek-slider", app);
   if (pageSlider && S.viewEp === S.current) {
     if (!pageSlider.matches(":active")) pageSlider.value = Math.floor(a.currentTime);
