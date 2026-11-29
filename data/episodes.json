@@ -1,0 +1,39 @@
+{
+  "site": {
+    "name": "简听大学",
+    "latin": "SENPOD",
+    "motto": "把复习装进耳机"
+  },
+  "courses": [
+    {
+      "id": "agri-ento",
+      "title": "农业昆虫学",
+      "term": "期末复习",
+      "description": "学长划重点式复习播客:先抛考题再讲解,每虫一集,配文稿与考点速查。",
+      "chapters": [
+        { "id": "dixia",   "title": "地下害虫",     "status": "planned" },
+        { "id": "shuidao", "title": "水稻害虫",     "status": "live" },
+        { "id": "xiaomai", "title": "小麦害虫",     "status": "planned" },
+        { "id": "zaliang", "title": "杂粮害虫",     "status": "planned" },
+        { "id": "mianhua", "title": "棉花害虫",     "status": "planned" },
+        { "id": "zonglun", "title": "总论·框架对比", "status": "planned" }
+      ]
+    }
+  ],
+  "episodes": [
+    {
+      "id": "ep001",
+      "no": 1,
+      "course": "agri-ento",
+      "chapter": "shuidao",
+      "title": "稻飞虱",
+      "subtitle": "重点中的重点",
+      "latin": "Nilaparvata lugens · Sogatella furcifera · Laodelphax striatellus",
+      "points": "考点 37~47",
+      "duration": 563,
+      "audio": "audio/ep001-dao-fei-shi.mp3",
+      "transcript": "transcripts/html/ep001-dao-fei-shi.html",
+      "date": "2026-11-28"
+    }
+  ]
+}

@@ -1,0 +1,764 @@
+/* ============================================================
+   简听大学 · senpod — 单页应用主逻辑
+   路由 / 全局迷你播放器 / 进度记忆 / 倍速 / 搜索 / 离线缓存
+   ============================================================ */
+"use strict";
+
+/* ---------- 小工具 ---------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
+
+function fmtTime(s) {
+  if (!isFinite(s) || s < 0) s = 0;
+  s = Math.round(s);
+  const m = Math.floor(s / 60), r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+
+/* 集数 → 印章汉字(大写数字) */
+const CN_NUM = ["零","壹","贰","叁","肆","伍","陆","柒","捌","玖","拾"];
+function numToCn(n) {
+  if (n <= 10) return CN_NUM[n];
+  if (n < 20) return "拾" + CN_NUM[n - 10];
+  if (n === 20) return "贰拾";
+  return String(n);
+}
+
+const SPEEDS = [1.0, 1.25, 1.5, 1.75, 2.0];
+const fmtSpeed = v => (Number.isInteger(v) ? v.toFixed(1) : String(v)) + "×";
+
+/* ---------- 本地存储(进度记忆) ---------- */
+const LS = {
+  get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const posOf = id => LS.get(`senpod.pos.${id}`, 0);
+const doneOf = id => LS.get(`senpod.done.${id}`, false) || posOf(id) >= epDur(id) * 0.95;
+const speedGet = () => LS.get("senpod.speed", 1.0);
+const cachedOf = id => LS.get(`senpod.cached.${id}`, false);
+const recentGet = () => LS.get("senpod.recent", null);
+function recentSet(ep, pos) {
+  LS.set("senpod.recent", { epId: ep.id, pos: Math.floor(pos), ts: Date.now() });
+}
+
+/* ---------- 数据 ---------- */
+let DATA = null;
+
+const course = () => DATA.courses[0];
+const allEps = () => DATA.episodes;
+const epById = id => allEps().find(e => e.id === id);
+const epDur = id => { const e = epById(id); return e ? e.duration : 1; };
+const chapterOf = ep => course().chapters.find(c => c.id === ep.chapter);
+const chapterById = id => course().chapters.find(c => c.id === id);
+const epsOfChapter = cid => allEps().filter(e => e.chapter === cid);
+function epIndex(ep) { return allEps().findIndex(e => e.id === ep.id); }
+const chapterStampChar = c => c.title.replace(/害虫|·.*$/, "").charAt(0);
+
+/* ---------- SVG 图标 ---------- */
+const I = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15c0 .8.9 1.3 1.6.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>',
+  back10: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4l1.8 1.8A8.5 8.5 0 1 1 3.5 12"/><text x="12" y="16.5" text-anchor="middle" font-size="7.5" fill="currentColor" stroke="none" font-weight="700">10</text></svg>',
+  fwd10: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 9V4l-1.8 1.8A8.5 8.5 0 1 0 20.5 12"/><text x="12" y="16.5" text-anchor="middle" font-size="7.5" fill="currentColor" stroke="none" font-weight="700">10</text></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M4.5 20h15"/></svg>',
+  chevR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.5v14H6zM19 5.8v12.4a1 1 0 0 1-1.55.83l-9-6.2a1 1 0 0 1 0-1.66l9-6.2A1 1 0 0 1 19 5.8z"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 5H18v14h-2.5zM5 5.8v12.4a1 1 0 0 0 1.55.83l9-6.2a1 1 0 0 0 0-1.66l-9-6.2A1 1 0 0 0 5 5.8z"/></svg>',
+};
+const stampSvg = (num, cls = "stamp") =>
+  `<span class="${cls}" aria-hidden="true">${typeof num === "number" ? numToCn(num) : num}</span>`;
+
+/* ---------- 路由 ---------- */
+const app = $("#app");
+let lastRouteKey = "";
+
+function parseHash() {
+  const h = location.hash.replace(/^#\/?/, "");
+  const [pathPart, queryPart] = h.split("?");
+  const seg = pathPart.split("/").filter(Boolean);
+  const query = new URLSearchParams(queryPart || "");
+  return { seg, query };
+}
+
+function render() {
+  const { seg, query } = parseHash();
+  S.viewEp = null;
+  const key = location.hash;
+  window.scrollTo({ top: 0, behavior: lastRouteKey === key ? "auto" : "auto" });
+  lastRouteKey = key;
+  try {
+    if (seg.length === 0) return renderHome();
+    if (seg[0] === "course" && seg[1]) return renderCourse(seg[1]);
+    if (seg[0] === "chapter" && seg[1]) return renderChapter(seg[1]);
+    if (seg[0] === "episode" && seg[1]) return renderEpisode(seg[1]);
+    if (seg[0] === "search") return renderSearch(query.get("q") || "");
+    renderHome();
+  } catch (err) {
+    app.innerHTML = `<div class="boot-note">这一页被虫蛀了…${esc(err.message)}</div>`;
+  }
+}
+
+/* ---------- 首页 ---------- */
+function renderHome() {
+  document.title = "简听大学 · 在耳机里上大学";
+  const c = course();
+  const liveChapters = c.chapters.filter(ch => epsOfChapter(ch.id).length > 0);
+  const plannedChapters = c.chapters.filter(ch => epsOfChapter(ch.id).length === 0);
+  const totalEps = allEps().length;
+  const doneCount = allEps().filter(e => doneOf(e.id)).length;
+  const pct = totalEps ? Math.round(doneCount / totalEps * 100) : 0;
+  const recent = recentGet();
+  const recentEp = recent ? epById(recent.epId) : null;
+  const latestEp = allEps()[allEps().length - 1];
+
+  app.innerHTML = `
+    <section class="hero">
+      ${stampSvg("", "stamp hero-seal")}
+      <h1>简听大学</h1>
+      <div class="latin-motto">把复习装进耳机 · SENPOD</div>
+      <div class="hero-rule"></div>
+    </section>
+    ${recentEp && posOf(recentEp.id) > 5 && !doneOf(recentEp.id) ? resumeCard(recentEp, recent.pos) : ""}
+    <div class="section-label">院系 · 课程</div>
+    <a class="course-card" href="#/course/${c.id}">
+      <div class="course-card-top">
+        <h2>${esc(c.title)}</h2>
+        <span class="course-badge">${esc(c.term || "复习中")}</span>
+      </div>
+      <p>${esc(c.description)}</p>
+      <div class="course-meta">
+        <span>${liveChapters.length} 章在修</span>
+        <span class="meter"><i style="width:${pct}%"></i></span>
+        <span>${doneCount}/${totalEps} 集</span>
+      </div>
+    </a>
+    <div class="section-label">最新上架</div>
+    ${latestEp ? `<ul class="ep-list" style="background:var(--paper-hi);border:1px solid var(--rule-soft);border-radius:14px;box-shadow:var(--shadow);padding:6px 10px">${epRowHtml(latestEp)}</ul>` : ""}
+    ${plannedChapters.length ? `
+      <div class="section-label">即将开课</div>
+      <div class="roadmap">${plannedChapters.map(ch => `<span class="tag">${esc(ch.title)}</span>`).join("")}</div>
+    ` : ""}
+  `;
+  bindEpRows();
+  bindResumeCards();
+  $(".hero-seal").innerHTML = `<svg viewBox="0 0 44 44"><rect x="1.5" y="1.5" width="41" height="41" rx="9" fill="#55704d"/><text x="22" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#fdf9ef" font-family="Noto Serif SC,Songti SC,serif">简听</text></svg>`;
+}
+
+function resumeCard(ep, pos) {
+  const ch = chapterOf(ep);
+  return `
+  <div class="section-label">继续收听</div>
+  <a class="resume-card" href="#/episode/${ep.id}" data-ep-play="${ep.id}">
+    ${stampSvg(ep.no)}
+    <span class="resume-main">
+      <em>${esc(ch ? ch.title : "")}</em>
+      <strong>${esc(ep.title)}</strong>
+      <small>听到 ${fmtTime(pos)} / ${fmtTime(ep.duration)}</small>
+    </span>
+    <span class="resume-go">${I.play}</span>
+  </a>`;
+}
+
+/* 点“继续收听”:立刻从断点开播(SPA 跳页不断播) */
+function bindResumeCards() {
+  $$(".resume-card[data-ep-play]", app).forEach(a => {
+    a.addEventListener("click", () => playerLoad(a.dataset.epPlay, { autoplay: true }));
+  });
+}
+
+/* ---------- 课程页 ---------- */
+function renderCourse(cid) {
+  const c = course();
+  if (c.id !== cid) return renderHome();
+  document.title = `${c.title} · 简听大学`;
+  const recent = recentGet();
+  const recentEp = recent ? epById(recent.epId) : null;
+  const live = c.chapters.filter(ch => epsOfChapter(ch.id).length > 0);
+  const planned = c.chapters.filter(ch => epsOfChapter(ch.id).length === 0);
+
+  app.innerHTML = `
+    <div class="page-head">
+      <a class="crumb" href="#/">简听大学 /</a>
+      <h1>${esc(c.title)}</h1>
+      <p class="sub">${esc(c.description)}</p>
+    </div>
+    ${recentEp && posOf(recentEp.id) > 5 && !doneOf(recentEp.id) ? resumeCard(recentEp, recent.pos) : ""}
+    <div class="section-label">章节目录</div>
+    ${live.map(ch => chapterCard(ch)).join("")}
+    ${planned.length ? `
+      <div class="section-label">备课本 · 计划中</div>
+      <div class="roadmap">${planned.map(ch => `<span class="tag">${esc(ch.title)}</span>`).join("")}</div>
+    ` : ""}
+  `;
+  bindEpRows();
+  bindResumeCards();
+}
+
+function chapterCard(ch) {
+  const eps = epsOfChapter(ch.id);
+  const done = eps.filter(e => doneOf(e.id)).length;
+  return `
+  <section class="chapter-card">
+    <a href="#/chapter/${ch.id}" class="chapter-title-wrap" style="text-decoration:none">
+      <header>
+        <span class="chapter-title">
+          ${stampSvg(esc(chapterStampChar(ch)))}
+          <span>
+            <strong>${esc(ch.title)}</strong>
+            <small>${done}/${eps.length} 已听</small>
+          </span>
+        </span>
+        <span class="chapter-count">${eps.length} 集 ${I.chevR}</span>
+      </header>
+    </a>
+    <ul class="ep-list">${eps.map(epRowHtml).join("")}</ul>
+  </section>`;
+}
+
+/* ---------- 章页 ---------- */
+function renderChapter(cid) {
+  const ch = chapterById(cid);
+  if (!ch) return renderHome();
+  document.title = `${ch.title} · ${course().title} · 简听大学`;
+  const eps = epsOfChapter(cid);
+  const done = eps.filter(e => doneOf(e.id)).length;
+  app.innerHTML = `
+    <div class="page-head">
+      <a class="crumb" href="#/course/${course().id}">${esc(course().title)} /</a>
+      <h1>${esc(ch.title)}</h1>
+      <p class="sub">${done}/${eps.length} 已听 · 每虫一集,逐个击破</p>
+    </div>
+    <div class="section-label">本章播客</div>
+    <ul class="ep-list" style="background:var(--paper-hi);border:1px solid var(--rule-soft);border-radius:14px;box-shadow:var(--shadow);padding:6px 10px">
+      ${eps.map(epRowHtml).join("")}
+    </ul>
+  `;
+  bindEpRows();
+}
+
+/* ---------- 集行(列表里的一行) ---------- */
+function epRowHtml(ep) {
+  const ch = chapterOf(ep);
+  const dur = fmtTime(ep.duration);
+  const pos = posOf(ep.id);
+  const done = doneOf(ep.id);
+  const pct = Math.min(100, Math.round(pos / ep.duration * 100));
+  const side = done
+    ? `<span class="done-tick">${I.check.replace('width="24"','width="14" height="14"')} 已听</span>`
+    : (pos > 5 ? `<span>${fmtTime(pos)} / ${dur}</span><span class="ep-progress"><i style="width:${pct}%"></i></span>` : `<span>${dur}</span>`);
+  return `
+  <li><a class="ep-row" href="#/episode/${ep.id}">
+    <span class="ep-no">${ep.no}</span>
+    <span class="ep-main">
+      <strong>${esc(ep.title)}</strong>
+      <small>${esc(ch ? ch.title : "")}${ep.points ? " · " + esc(ep.points) : ""}</small>
+    </span>
+    <span class="ep-side">${side}</span>
+  </a></li>`;
+}
+function bindEpRows() {}
+
+/* ---------- 单集页 ---------- */
+function renderEpisode(id) {
+  const ep = epById(id);
+  if (!ep) return renderHome();
+  S.viewEp = id;
+  const ch = chapterOf(ep);
+  document.title = `${ep.title} · ${ch ? ch.title : ""} · 简听大学`;
+  const prev = allEps()[epIndex(ep) - 1];
+  const next = allEps()[epIndex(ep) + 1];
+  const pos = posOf(id);
+  const done = doneOf(id);
+  const cached = cachedOf(id);
+  const curSpeed = S.audio ? S.audio.playbackRate : speedGet();
+
+  app.innerHTML = `
+    <div class="page-head">
+      <a class="crumb" href="#/chapter/${ch ? ch.id : ""}">‹ ${esc(ch ? ch.title : "")}</a>
+    </div>
+    <div class="ep-head">
+      ${stampSvg(ep.no)}
+      <div class="ep-head-info">
+        <h1>${esc(ep.title)}</h1>
+        ${ep.subtitle ? `<p class="subtitle">${esc(ep.subtitle)}</p>` : ""}
+        ${ep.latin ? `<p class="latin">${esc(ep.latin)}</p>` : ""}
+        <div class="ep-facts">
+          ${ep.points ? `<span class="kao">${esc(ep.points)}</span>` : ""}
+          <span>${fmtTime(ep.duration)}</span>
+          <span>${esc(ep.date)}</span>
+          <span>${esc(ch ? ch.title : "")}</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="play-desk">
+      <div class="big-row">
+        <button class="big-play ${S.current === id && !S.audio?.paused ? "" : "paused"}" aria-label="播放或暂停">
+          ${S.current === id && !S.audio?.paused ? I.pause : I.play}
+        </button>
+        <input class="seek-slider" type="range" min="0" max="${ep.duration}" step="1" value="${Math.min(pos, ep.duration)}" aria-label="进度">
+      </div>
+      <div class="time-row">
+        <span data-role="cur">${fmtTime(pos)}</span>
+        <span>${fmtTime(ep.duration)}</span>
+      </div>
+      <div class="chip-row">
+        <button class="chip speed-chip" data-speed="${curSpeed}">${fmtSpeed(curSpeed)}</button>
+        <button class="chip done-chip ${done ? "active" : ""}">${done ? I.check.replace('width="24"', 'width="15" height="15"') + " 已听完" : "标记已听"}</button>
+        <button class="chip cache-chip" ${cached ? "disabled" : ""}>${I.download.replace('width="24"','width="15" height="15"')} ${cached ? "已存离线" : "存到手机离线听"}</button>
+        ${prev ? `<a class="chip" href="#/episode/${prev.id}">上一集</a>` : ""}
+        ${next ? `<a class="chip" href="#/episode/${next.id}">下一集</a>` : ""}
+      </div>
+      <div class="cache-state" data-role="cache-state" style="display:none"></div>
+    </section>
+
+    <div class="section-label">笔记本 · 文稿</div>
+    <div class="notes-wrap"><div class="notes" data-role="notes"><div class="boot-note">翻开文稿…</div></div></div>
+    <div data-role="quiz-slot"></div>
+
+    <nav class="ep-nav">
+      <a href="#/episode/${prev ? prev.id : ""}" class="${prev ? "" : "disabled"}">‹ 上一集</a>
+      <a href="#/episode/${next ? next.id : ""}" class="${next ? "" : "disabled"}">下一集 ›</a>
+    </nav>
+  `;
+
+  /* 播放控制绑定 */
+  const bigPlay = $(".big-play", app);
+  bigPlay.addEventListener("click", () => playerToggle(id));
+  const slider = $(".seek-slider", app);
+  const curLabel = $('[data-role="cur"]', app);
+  slider.addEventListener("input", () => {
+    if (S.current !== id) playerLoad(id, { autoplay: S.audio && !S.audio.paused });
+    S.audio.currentTime = Number(slider.value);
+  });
+  slider.addEventListener("change", () => {
+    if (S.current !== id) playerLoad(id, { autoplay: S.audio && !S.audio.paused });
+    S.audio.currentTime = Number(slider.value);
+    LS.set(`senpod.pos.${id}`, Number(slider.value));
+  });
+
+  $(".speed-chip", app).addEventListener("click", e => {
+    const btn = e.currentTarget;
+    const next = SPEEDS[(SPEEDS.indexOf(Number(btn.dataset.speed)) + 1) % SPEEDS.length];
+    setSpeed(next);
+    btn.dataset.speed = next;
+    btn.textContent = fmtSpeed(next);
+  });
+
+  $(".done-chip", app).addEventListener("click", e => {
+    const btn = e.currentTarget;
+    const now = !doneOf(id);
+    LS.set(`senpod.done.${id}`, now);
+    btn.classList.toggle("active", now);
+    btn.innerHTML = now ? `${I.check.replace('width="24"', 'width="15" height="15"')} 已听完` : "标记已听";
+  });
+
+  const cacheState = $('[data-role="cache-state"]', app);
+  $(".cache-chip", app).addEventListener("click", async e => {
+    const btn = e.currentTarget;
+    if (cachedOf(id)) return;
+    btn.disabled = true;
+    cacheState.style.display = "";
+    try {
+      await cacheAudio(ep, pctDone => {
+        cacheState.textContent = `正在装进书包… ${pctDone}%`;
+        cacheState.classList.remove("ok");
+      });
+      LS.set(`senpod.cached.${id}`, true);
+      btn.innerHTML = `${I.download.replace('width="24"','width="15" height="15"')} 已存离线`;
+      cacheState.textContent = "已存进书包,没网也能听。";
+      cacheState.classList.add("ok");
+    } catch (err) {
+      cacheState.textContent = "没存上,回头再试一次。(" + esc(err.message) + ")";
+      btn.disabled = false;
+    }
+  });
+
+  loadTranscript(ep);
+  updatePlayButtons();
+  syncPlayerBar();
+}
+
+/* 文稿加载与"笔记本化"排版 */
+async function loadTranscript(ep) {
+  const notesEl = $('[data-role="notes"]', app);
+  const quizSlot = $('[data-role="quiz-slot"]', app);
+  if (!notesEl) return;
+  try {
+    const res = await fetch(ep.transcript);
+    if (!res.ok) throw new Error(res.status);
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const notes = doc.body;
+    /* 页头已展示集名,文稿里的大标题去掉 */
+    const firstEl = notes.firstElementChild;
+    if (firstEl && firstEl.tagName === "H1") firstEl.remove();
+    /* 包表格 */
+    $$("table", notes).forEach(t => {
+      if (t.parentElement.classList.contains("tbl-wrap")) return;
+      const w = doc.createElement("div");
+      w.className = "tbl-wrap";
+      t.parentElement.insertBefore(w, t);
+      w.appendChild(t);
+    });
+    /* 🎯 比喻卡 / ⭐ 金句 */
+    $$("p", notes).forEach(p => {
+      const txt = p.textContent.trim();
+      if (txt.startsWith("🎯")) p.classList.add("metaphor");
+      else if (txt.startsWith("⭐")) p.classList.add("golden");
+    });
+    /* 自测题搬进便签 */
+    const h2s = $$("h2", notes);
+    const quizH2 = h2s.find(h => h.textContent.includes("自测"));
+    if (quizH2) {
+      const box = doc.createElement("div");
+      box.className = "quiz-note";
+      quizH2.parentElement.insertBefore(box, quizH2);
+      let n = quizH2;
+      while (n) { const nx = n.nextElementSibling; box.appendChild(n); n = nx; }
+      quizSlot.replaceChildren(box);
+    }
+    notesEl.replaceChildren(...notes.childNodes);
+    indexTranscript(ep.id, notesEl.textContent);
+  } catch {
+    notesEl.innerHTML = `<p>文稿走丢了(加载失败)。稍后重试。</p>`;
+  }
+}
+
+/* ---------- 搜索 ---------- */
+const searchIndex = new Map(); // epId → text
+
+function indexTranscript(epId, text) {
+  searchIndex.set(epId, text.replace(/\s+/g, " "));
+}
+
+async function ensureSearchIndex() {
+  const jobs = allEps().filter(e => !searchIndex.has(e.id)).map(e => loadTranscriptForSearch(e));
+  await Promise.all(jobs);
+}
+
+async function loadTranscriptForSearch(ep) {
+  try {
+    const res = await fetch(ep.transcript);
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    indexTranscript(ep.id, doc.body.textContent.replace(/\s+/g, " "));
+  } catch {}
+}
+
+function renderSearch(initialQ) {
+  document.title = "搜索 · 简听大学";
+  app.innerHTML = `
+    <div class="page-head">
+      <a class="crumb" href="#/">简听大学 /</a>
+      <h1>翻一翻</h1>
+      <p class="sub">搜标题、拉丁名、考点,也搜全部文稿原文</p>
+    </div>
+    <div class="search-box">
+      <input type="search" placeholder="试试:褐飞虱 · 越冬 · 冒穿…" value="${esc(initialQ)}" aria-label="搜索">
+    </div>
+    <div data-role="results"><p class="search-hint">输入想找的考点或虫名,回车或边打边搜。</p></div>
+  `;
+  const input = $(".search-box input", app);
+  const results = $('[data-role="results"]', app);
+  let timer = 0;
+  const run = () => {
+    const q = input.value.trim();
+    history.replaceState(null, "", q ? `#/search?q=${encodeURIComponent(q)}` : "#/search");
+    doSearch(q, results);
+  };
+  input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 180); });
+  input.addEventListener("change", run);
+  input.focus({ preventScroll: true });
+  if (initialQ) run();
+}
+
+async function doSearch(q, results) {
+  q = q.trim();
+  if (!q) { results.innerHTML = `<p class="search-hint">输入想找的考点或虫名。</p>`; return; }
+  results.innerHTML = `<p class="search-hint">翻找文稿中…</p>`;
+  await ensureSearchIndex();
+  const ql = q.toLowerCase();
+  const hits = [];
+  for (const ep of allEps()) {
+    const ch = chapterOf(ep);
+    const meta = `${ep.title} ${ep.latin || ""} ${ep.subtitle || ""} ${ep.points || ""} ${ch ? ch.title : ""}`.toLowerCase();
+    const text = searchIndex.get(ep.id) || "";
+    const inMeta = meta.includes(ql);
+    const at = text.toLowerCase().indexOf(ql);
+    if (inMeta || at >= 0) {
+      let snippet = "";
+      if (at >= 0) {
+        const start = Math.max(0, at - 26);
+        snippet = (start > 0 ? "…" : "") + esc(text.slice(start, at)) +
+          `<mark>${esc(text.slice(at, at + q.length))}</mark>` +
+          esc(text.slice(at + q.length, at + q.length + 52)) + "…";
+      }
+      const count = text.toLowerCase().split(ql).length - 1;
+      hits.push({ ep, snippet, count: Math.max(count, inMeta ? 1 : 0) });
+    }
+  }
+  hits.sort((a, b) => b.count - a.count);
+  results.innerHTML = hits.length
+    ? hits.map(h => `
+      <a class="result-card" href="#/episode/${h.ep.id}">
+        <strong>${esc(h.ep.title)}</strong><span class="where">${esc(chapterOf(h.ep)?.title || "")} · ${h.count} 处</span>
+        ${h.snippet ? `<p class="snippet">${h.snippet}</p>` : ""}
+      </a>`).join("")
+    : `<p class="search-hint">没翻到。换个说法试试,比如搜比喻里的话。</p>`;
+}
+
+/* ---------- 全局播放器 ---------- */
+const S = { current: null, viewEp: null, audio: null, playing: false, lastSave: 0 };
+
+function ensureAudio() {
+  if (S.audio) return S.audio;
+  const a = new Audio();
+  a.preload = "metadata";
+  a.addEventListener("timeupdate", onTime);
+  a.addEventListener("ended", onEnded);
+  a.addEventListener("play", () => { S.playing = true; updatePlayButtons(); setMediaSession(); });
+  a.addEventListener("pause", () => { S.playing = false; updatePlayButtons(); });
+  S.audio = a;
+  return a;
+}
+
+function playerLoad(id, { autoplay = true, seekTo = null } = {}) {
+  const ep = epById(id);
+  if (!ep) return;
+  const a = ensureAudio();
+  if (S.current !== id) {
+    /* 记住上一集的位置 */
+    if (S.current) LS.set(`senpod.pos.${S.current}`, Math.floor(a.currentTime || posOf(S.current)));
+    S.current = id;
+    a.src = ep.audio;
+    a.playbackRate = speedGet();
+    a.currentTime = seekTo ?? Math.min(posOf(id), Math.max(0, ep.duration - 2));
+    recentSet(ep, a.currentTime);
+    syncPlayerBar();
+  }
+  if (autoplay) a.play().catch(() => {});
+}
+
+function playerToggle(id) {
+  const a = ensureAudio();
+  if (S.current !== id) { playerLoad(id); return; }
+  if (a.paused) a.play().catch(() => {}); else { a.pause(); LS.set(`senpod.pos.${id}`, Math.floor(a.currentTime)); recentSet(epById(id), a.currentTime); }
+}
+
+function onTime() {
+  const a = S.audio, id = S.current;
+  if (!a || !id) return;
+  const now = Date.now();
+  if (now - S.lastSave > 5000) { S.lastSave = now; LS.set(`senpod.pos.${id}`, Math.floor(a.currentTime)); recentSet(epById(id), a.currentTime); }
+  const dur = epDur(id);
+  if (a.currentTime >= dur * 0.95 && !LS.get(`senpod.done.${id}`, false)) LS.set(`senpod.done.${id}`, true);
+  /* 刷新界面进度 */
+  const pct = (a.currentTime / dur) * 100;
+  const pbBar = $("#pb-progress"); if (pbBar) pbBar.style.width = pct + "%";
+  const pbSub = $("#pb-sub");
+  if (pbSub) pbSub.textContent = `听到 ${fmtTime(a.currentTime)} / ${fmtTime(dur)}`;
+  const pageSlider = $(".seek-slider", app);
+  if (pageSlider && S.viewEp === S.current) {
+    if (!pageSlider.matches(":active")) pageSlider.value = Math.floor(a.currentTime);
+    const cur = $('[data-role="cur"]', app); if (cur) cur.textContent = fmtTime(a.currentTime);
+  }
+  const sheetSlider = $("#sheet-slider"); const sheetCur = $("#sheet-cur");
+  if (sheetSlider && !sheetSlider.matches(":active")) sheetSlider.value = Math.floor(a.currentTime);
+  if (sheetCur) sheetCur.textContent = fmtTime(a.currentTime);
+}
+
+function onEnded() {
+  const id = S.current;
+  if (!id) return;
+  LS.set(`senpod.pos.${id}`, 0);
+  LS.set(`senpod.done.${id}`, true);
+  recentSet(epById(id), 0);
+  /* 自动播下一集 */
+  const ep = epById(id);
+  const next = allEps()[epIndex(ep) + 1];
+  updatePlayButtons();
+  if (next) { playerLoad(next.id); }
+}
+
+function setSpeed(v) {
+  LS.set("senpod.speed", v);
+  if (S.audio) S.audio.playbackRate = v;
+  $$(".pb-speed").forEach(b => b.textContent = fmtSpeed(v));
+  const chip = $(".speed-chip", app);
+  if (chip) { chip.dataset.speed = v; chip.textContent = fmtSpeed(v); }
+}
+
+function updatePlayButtons() {
+  const playing = S.playing;
+  const big = $(".big-play", app);
+  if (big) {
+    const activeHere = S.current === S.viewEp;
+    big.innerHTML = playing && activeHere ? I.pause : I.play;
+    big.classList.toggle("paused", !(playing && activeHere));
+  }
+  const pb = $("#pb-play");
+  if (pb) pb.innerHTML = playing ? I.pause : I.play;
+  const sm = $("#sheet-play");
+  if (sm) sm.innerHTML = playing ? I.pause : I.play;
+}
+
+/* ---------- 迷你播放器 + 展开面板 ---------- */
+function buildPlayerDom() {
+  $("#player-root").innerHTML = `
+    <div class="player-bar" id="player-bar" hidden>
+      <div class="pb-progress" id="pb-progress"></div>
+      <div class="pb-inner">
+        <button class="stamp pb-stamp" id="pb-stamp" aria-label="展开播放面板">壹</button>
+        <div class="pb-title" id="pb-title">
+          <strong id="pb-name">—</strong>
+          <small id="pb-sub">—</small>
+        </div>
+        <button class="pb-speed pb-speed" id="pb-speed" aria-label="切换倍速">1.0×</button>
+        <button class="pb-btn ghost" id="pb-play" aria-label="播放或暂停"></button>
+      </div>
+    </div>
+    <div class="sheet-backdrop" id="sheet-backdrop"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-label="播放面板">
+      <div class="sheet-grab"></div>
+      <div class="sheet-head">
+        <span class="stamp" id="sheet-stamp">壹</span>
+        <div style="min-width:0">
+          <strong id="sheet-name">—</strong>
+          <small id="sheet-sub">—</small>
+        </div>
+      </div>
+      <input class="sheet-slider" id="sheet-slider" type="range" min="0" max="600" step="1" value="0" aria-label="播放进度">
+      <div class="sheet-time"><span id="sheet-cur">00:00</span><span id="sheet-dur">00:00</span></div>
+      <div class="sheet-controls">
+        <button class="side" id="sheet-prev" aria-label="上一集">${I.prev}</button>
+        <button class="side" id="sheet-back10" aria-label="后退10秒">${I.back10}</button>
+        <button class="main" id="sheet-play" aria-label="播放或暂停"></button>
+        <button class="side" id="sheet-fwd10" aria-label="前进10秒">${I.fwd10}</button>
+        <button class="side" id="sheet-next" aria-label="下一集">${I.next}</button>
+      </div>
+      <div class="sheet-chips">
+        <button class="chip speed-chip-sheet" id="sheet-speed">1.0×</button>
+        <a class="chip" id="sheet-open-ep" href="#/">打开文稿</a>
+      </div>
+    </div>
+  `;
+  const bar = $("#player-bar");
+  $("#pb-play").addEventListener("click", () => { if (S.current) playerToggle(S.current); });
+  $("#pb-speed").addEventListener("click", () => {
+    const cur = S.audio ? S.audio.playbackRate : speedGet();
+    setSpeed(SPEEDS[(SPEEDS.indexOf(cur) + 1) % SPEEDS.length]);
+  });
+  $("#pb-stamp").addEventListener("click", openSheet);
+  $("#pb-title").addEventListener("click", openSheet);
+  $("#sheet-backdrop").addEventListener("click", closeSheet);
+  $("#sheet-play").addEventListener("click", () => { if (S.current) playerToggle(S.current); });
+  $("#sheet-speed").addEventListener("click", () => {
+    const cur = S.audio ? S.audio.playbackRate : speedGet();
+    setSpeed(SPEEDS[(SPEEDS.indexOf(cur) + 1) % SPEEDS.length]);
+  });
+  $("#sheet-back10").addEventListener("click", () => { if (S.audio) S.audio.currentTime = Math.max(0, S.audio.currentTime - 10); });
+  $("#sheet-fwd10").addEventListener("click", () => { if (S.audio) S.audio.currentTime = Math.min(epDur(S.current), S.audio.currentTime + 10); });
+  $("#sheet-prev").addEventListener("click", () => { const ep = epById(S.current); const p = allEps()[epIndex(ep) - 1]; if (p) playerLoad(p.id); });
+  $("#sheet-next").addEventListener("click", () => { const ep = epById(S.current); const n = allEps()[epIndex(ep) + 1]; if (n) playerLoad(n.id); });
+  $("#sheet-slider").addEventListener("input", e => { if (S.audio) S.audio.currentTime = Number(e.target.value); });
+  bar.hidden = false;
+  return bar;
+}
+
+function syncPlayerBar() {
+  const bar = $("#player-bar") || buildPlayerDom();
+  if (!S.current) { bar.classList.remove("show"); return; }
+  const ep = epById(S.current);
+  const ch = chapterOf(ep);
+  $("#pb-stamp").textContent = numToCn(ep.no);
+  $("#pb-name").textContent = ep.title;
+  $("#pb-sub").textContent = `${ch ? ch.title + " · " : ""}听到 ${fmtTime(S.audio?.currentTime || posOf(ep.id))} / ${fmtTime(ep.duration)}`;
+  $("#sheet-stamp").textContent = numToCn(ep.no);
+  $("#sheet-name").textContent = ep.title;
+  $("#sheet-sub").textContent = `${ch ? ch.title + " · " : ""}${ep.points || ""}`;
+  $("#sheet-open-ep").setAttribute("href", `#/episode/${ep.id}`);
+  const slider = $("#sheet-slider");
+  slider.max = ep.duration;
+  slider.value = Math.floor(S.audio?.currentTime || posOf(ep.id));
+  $("#sheet-dur").textContent = fmtTime(ep.duration);
+  $("#sheet-speed").textContent = fmtSpeed(S.audio ? S.audio.playbackRate : speedGet());
+  $("#pb-speed").textContent = fmtSpeed(S.audio ? S.audio.playbackRate : speedGet());
+  bar.classList.add("show");
+  updatePlayButtons();
+}
+
+function openSheet() {
+  if (!S.current) return;
+  syncPlayerBar();
+  $("#sheet").classList.add("show");
+  $("#sheet-backdrop").classList.add("show");
+}
+function closeSheet() {
+  $("#sheet").classList.remove("show");
+  $("#sheet-backdrop").classList.remove("show");
+}
+
+/* ---------- 锁屏 / 耳机控制 ---------- */
+function setMediaSession() {
+  if (!("mediaSession" in navigator) || !S.current) return;
+  const ep = epById(S.current);
+  const ch = chapterOf(ep);
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: ep.title,
+    artist: ch ? ch.title : "简听大学",
+    album: "简听大学 · " + course().title,
+    artwork: [
+      { src: "assets/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "assets/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+  });
+  try {
+    navigator.mediaSession.setActionHandler("play", () => S.audio.play());
+    navigator.mediaSession.setActionHandler("pause", () => S.audio.pause());
+    navigator.mediaSession.setActionHandler("previoustrack", () => { const p = allEps()[epIndex(ep) - 1]; if (p) playerLoad(p.id); });
+    navigator.mediaSession.setActionHandler("nexttrack", () => { const n = allEps()[epIndex(ep) + 1]; if (n) playerLoad(n.id); });
+    navigator.mediaSession.setActionHandler("seekbackward", () => { S.audio.currentTime = Math.max(0, S.audio.currentTime - 10); });
+    navigator.mediaSession.setActionHandler("seekforward", () => { S.audio.currentTime = Math.min(epDur(S.current), S.audio.currentTime + 10); });
+  } catch {}
+}
+
+/* ---------- 离线缓存 ---------- */
+async function cacheAudio(ep, onProgress) {
+  const res = await fetch(ep.audio, { cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const total = Number(res.headers.get("content-length")) || ep.duration * 20000;
+  if (!res.body) { await res.blob(); onProgress(100); return; }
+  const reader = res.body.getReader();
+  let received = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.length;
+    onProgress(Math.min(100, Math.round(received / total * 100)));
+  }
+  onProgress(100);
+}
+
+/* ---------- 启动 ---------- */
+async function boot() {
+  try {
+    const res = await fetch("data/episodes.json");
+    DATA = await res.json();
+  } catch {
+    app.innerHTML = `<div class="boot-note">目录加载失败——检查网络后刷新。</div>`;
+    return;
+  }
+  buildPlayerDom();
+  window.addEventListener("hashchange", () => { render(); closeSheet(); });
+  render();
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+}
+
+boot();
