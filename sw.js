@@ -2,6 +2,8 @@
    预缓存应用壳;音频走 cache-first(离线听);其余资源 stale-while-revalidate。
    发新内容时把 VERSION 号 +1。 */
 const VERSION = "senpod-v9";
+/* 音频全量缓冲备忘(命中缓存切分片时避免每个 Range 请求都重读整个文件) */
+const audioBufs = new Map();
 const SHELL = [
   "index.html",
   "assets/css/style.css",
@@ -41,9 +43,13 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  /* 音频:cache-first,首次抓全量存起来。
-     缓存命中且带 Range 头时,从全量缓存切 206 分片回给媒体管线——
-     回 200 全量会被 Chromium 判成"内容从头开始",seek 直接打回 0。 */
+  /* 音频策略:
+     - 缓存命中 + Range:从全量缓存切 206 分片(回 200 全量会被 Chromium 判成
+       "内容从头开始",seek 打回 0);全量缓冲按 URL 记忆,别每个分片都重读。
+     - 缓存命中 + 无 Range:直接回缓存全量。
+     - 未缓存 + Range:带 Range 头直传网络(部署端支持 206),秒级跳到断点,
+       分片不进缓存。
+     - 未缓存 + 无 Range(存离线按钮):抓全量存档再返回。 */
   if (url.pathname.includes("/audio/")) {
     e.respondWith((async () => {
       const hit = await caches.match(url.href);
@@ -51,7 +57,12 @@ self.addEventListener("fetch", e => {
       if (hit && range) {
         const m = range.match(/bytes=(\d+)-(\d*)/);
         if (m) {
-          const buf = await hit.arrayBuffer();
+          let buf = audioBufs.get(url.href);
+          if (!buf) {
+            buf = await hit.arrayBuffer();
+            audioBufs.set(url.href, buf);
+            while (audioBufs.size > 2) audioBufs.delete(audioBufs.keys().next().value);
+          }
           const start = Math.min(Number(m[1]), buf.byteLength - 1);
           const end = m[2] ? Math.min(Number(m[2]), buf.byteLength - 1) : buf.byteLength - 1;
           const chunk = buf.slice(start, end + 1);
@@ -67,6 +78,7 @@ self.addEventListener("fetch", e => {
         }
       }
       if (hit) return hit;
+      if (range) return fetch(req);
       const full = await fetch(new Request(url.href));
       if (full.ok) {
         const c = await caches.open(VERSION);
