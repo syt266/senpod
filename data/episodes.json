@@ -59,7 +59,12 @@
       "transcript": "transcripts/html/ep001-dao-fei-shi.html",
       "date": "2026-11-28",
       "voices": [
-        { "id": "main", "label": "学长版", "audio": "audio/ep001-dao-fei-shi.mp3", "duration": 563 }
+        {
+          "id": "main",
+          "label": "学长版",
+          "audio": "audio/ep001-dao-fei-shi.mp3",
+          "duration": 563
+        }
       ]
     },
     {
@@ -76,7 +81,12 @@
       "transcript": "transcripts/html/ep002-shui-dao-ming-chong.html",
       "date": "2026-11-29",
       "voices": [
-        { "id": "main", "label": "学长版", "audio": "audio/ep002-shui-dao-ming-chong.mp3", "duration": 958 }
+        {
+          "id": "main",
+          "label": "学长版",
+          "audio": "audio/ep002-shui-dao-ming-chong.mp3",
+          "duration": 958
+        }
       ]
     },
     {
@@ -93,7 +103,12 @@
       "transcript": "transcripts/html/ep003-dao-zong-juan-ye-ming.html",
       "date": "2026-11-29",
       "voices": [
-        { "id": "main", "label": "学长版", "audio": "audio/ep003-dao-zong-juan-ye-ming.mp3", "duration": 425 }
+        {
+          "id": "main",
+          "label": "学长版",
+          "audio": "audio/ep003-dao-zong-juan-ye-ming.mp3",
+          "duration": 425
+        }
       ]
     },
     {
@@ -105,12 +120,17 @@
       "subtitle": "地下害虫头号战犯",
       "latin": "Agrotis ypsilon · A. segetum · A. tokionis",
       "points": "考点 21~26",
-      "duration": 473,
+      "duration": 474,
       "audio": "audio/ep004-di-lao-hu.mp3",
       "transcript": "transcripts/html/ep004-di-lao-hu.html",
       "date": "2026-11-29",
       "voices": [
-        { "id": "main", "label": "学长版", "audio": "audio/ep004-di-lao-hu.mp3", "duration": 473 }
+        {
+          "id": "main",
+          "label": "学长版",
+          "audio": "audio/ep004-di-lao-hu.mp3",
+          "duration": 473
+        }
       ]
     }
   ]
