@@ -1,7 +1,7 @@
 /* 简听大学 senpod — Service Worker
    预缓存应用壳;音频走 cache-first(离线听);其余资源 stale-while-revalidate。
    发新内容时把 VERSION 号 +1。 */
-const VERSION = "senpod-v8";
+const VERSION = "senpod-v9";
 const SHELL = [
   "index.html",
   "assets/css/style.css",

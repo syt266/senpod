@@ -119,7 +119,8 @@
       "transcript": "transcripts/html/ep005-qi-mo-ji-wan-an-dang.html",
       "date": "2026-11-29",
       "voices": [
-        { "id": "zhi", "label": "栀版", "audio": "audio/ep005-qi-mo-ji-wan-an-dang.mp3", "duration": 50 }
+        { "id": "zhi", "label": "栀版", "audio": "audio/ep005-qi-mo-ji-wan-an-dang.mp3", "duration": 50 },
+        { "id": "liudichang", "label": "刘迪畅版", "audio": "audio/ep005-qi-mo-ji-wan-an-dang-liudichang.mp3", "duration": 47 }
       ]
     }
   ]
