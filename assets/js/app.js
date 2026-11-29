@@ -138,10 +138,6 @@ function renderHome() {
       <div class="latin-motto">把复习装进耳机 · SENPOD</div>
       <div class="hero-rule"></div>
     </section>
-    <figure class="hero-pic">
-      <img src="assets/hero.webp" alt="扉页插图:五个小伙伴,中间的孩子戴着耳机、盘腿捧书入定,头顶飘着 Senpod 字样,四周是打篮球、打乒乓、舞狮和摄影的伙伴" width="1536" height="1024" decoding="async">
-      <figcaption>戴上耳机 · 复习入定</figcaption>
-    </figure>
     ${recentEp && posOf(recentEp.id) > 5 && !doneOf(recentEp.id) ? resumeCard(recentEp, recent.pos) : ""}
     <div class="section-label">院系 · 课程</div>
     <a class="course-card" href="#/course/${c.id}">
