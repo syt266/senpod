@@ -40,6 +40,11 @@
           "id": "zonglun",
           "title": "总论·框架对比",
           "status": "planned"
+        },
+        {
+          "id": "teji",
+          "title": "期末季特辑",
+          "status": "live"
         }
       ]
     }
@@ -100,6 +105,22 @@
       "audio": "audio/ep004-di-lao-hu.mp3",
       "transcript": "transcripts/html/ep004-di-lao-hu.html",
       "date": "2026-11-29"
+    },
+    {
+      "id": "ep005",
+      "no": 5,
+      "course": "agri-ento",
+      "chapter": "teji",
+      "title": "期末季晚安档",
+      "subtitle": "睡前十分钟 · 朋友的声音",
+      "points": "固定稿 · 声音特辑",
+      "duration": 50,
+      "audio": "audio/ep005-qi-mo-ji-wan-an-dang.mp3",
+      "transcript": "transcripts/html/ep005-qi-mo-ji-wan-an-dang.html",
+      "date": "2026-11-29",
+      "voices": [
+        { "id": "zhi", "label": "栀版", "audio": "audio/ep005-qi-mo-ji-wan-an-dang.mp3", "duration": 50 }
+      ]
     }
   ]
 }

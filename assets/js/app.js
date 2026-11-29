@@ -35,10 +35,11 @@ const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
-const posOf = id => LS.get(`senpod.pos.${id}`, 0);
+const posOf = id => { const ep = epById(id); return ep ? LS.get(posKeyOf(id, curVoice(ep).id), 0) : 0; };
+const savePos = (id, pos) => LS.set(posKeyOf(id, curVoice(epById(id)).id), pos);
 const doneOf = id => LS.get(`senpod.done.${id}`, false) || posOf(id) >= epDur(id) * 0.95;
 const speedGet = () => LS.get("senpod.speed", 1.0);
-const cachedOf = id => LS.get(`senpod.cached.${id}`, false);
+const cachedOf = id => { const ep = epById(id); return ep ? LS.get(cacheKeyOf(id, curVoice(ep).id), false) : false; };
 const recentGet = () => LS.get("senpod.recent", null);
 function recentSet(ep, pos) {
   LS.set("senpod.recent", { epId: ep.id, pos: Math.floor(pos), ts: Date.now() });
@@ -50,12 +51,26 @@ let DATA = null;
 const course = () => DATA.courses[0];
 const allEps = () => DATA.episodes;
 const epById = id => allEps().find(e => e.id === id);
-const epDur = id => { const e = epById(id); return e ? e.duration : 1; };
+const epDur = id => { const e = epById(id); return e ? (curVoice(e).duration || e.duration) : 1; };
 const chapterOf = ep => course().chapters.find(c => c.id === ep.chapter);
 const chapterById = id => course().chapters.find(c => c.id === id);
 const epsOfChapter = cid => allEps().filter(e => e.chapter === cid);
 function epIndex(ep) { return allEps().findIndex(e => e.id === ep.id); }
 const chapterStampChar = c => c.title.replace(/害虫|·.*$/, "").charAt(0);
+
+/* ---------- 声音版本(同一集可有多位主播) ---------- */
+/* 每集可带 voices: [{id,label,audio,duration}...];没带就退化为单一 main 声音。
+   听众的偏好全局记在 senpod.voice(同倍速逻辑);某集没有该声音时回落默认版。
+   进度/离线缓存按"集+声音"分开记;main 声音沿用旧键,老听众进度不丢。 */
+const voiceGet = () => LS.get("senpod.voice", "");
+const voiceSet = v => LS.set("senpod.voice", v);
+function voicesOf(ep) {
+  if (Array.isArray(ep.voices) && ep.voices.length) return ep.voices;
+  return [{ id: "main", label: "", audio: ep.audio, duration: ep.duration }];
+}
+const curVoice = ep => voicesOf(ep).find(v => v.id === voiceGet()) || voicesOf(ep)[0];
+const posKeyOf = (id, vId) => (vId === "main" ? `senpod.pos.${id}` : `senpod.pos.${id}.${vId}`);
+const cacheKeyOf = (id, vId) => (vId === "main" ? `senpod.cached.${id}` : `senpod.cached.${id}.${vId}`);
 
 /* ---------- SVG 图标 ---------- */
 const I = {
@@ -68,6 +83,7 @@ const I = {
   chevR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
   prev: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.5v14H6zM19 5.8v12.4a1 1 0 0 1-1.55.83l-9-6.2a1 1 0 0 1 0-1.66l9-6.2A1 1 0 0 1 19 5.8z"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 5H18v14h-2.5zM5 5.8v12.4a1 1 0 0 0 1.55.83l9-6.2a1 1 0 0 0 0-1.66l-9-6.2A1 1 0 0 0 5 5.8z"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
 };
 const stampSvg = (num, cls = "stamp") =>
   `<span class="${cls}" aria-hidden="true">${typeof num === "number" ? numToCn(num) : num}</span>`;
@@ -157,7 +173,7 @@ function resumeCard(ep, pos) {
     <span class="resume-main">
       <em>${esc(ch ? ch.title : "")}</em>
       <strong>${esc(ep.title)}</strong>
-      <small>听到 ${fmtTime(pos)} / ${fmtTime(ep.duration)}</small>
+      <small>听到 ${fmtTime(pos)} / ${fmtTime(epDur(ep.id))}</small>
     </span>
     <span class="resume-go">${I.play}</span>
   </a>`;
@@ -243,10 +259,10 @@ function renderChapter(cid) {
 /* ---------- 集行(列表里的一行) ---------- */
 function epRowHtml(ep) {
   const ch = chapterOf(ep);
-  const dur = fmtTime(ep.duration);
+  const dur = fmtTime(epDur(ep.id));
   const pos = posOf(ep.id);
   const done = doneOf(ep.id);
-  const pct = Math.min(100, Math.round(pos / ep.duration * 100));
+  const pct = Math.min(100, Math.round(pos / epDur(ep.id) * 100));
   const side = done
     ? `<span class="done-tick">${I.check.replace('width="24"','width="14" height="14"')} 已听</span>`
     : (pos > 5 ? `<span>${fmtTime(pos)} / ${dur}</span><span class="ep-progress"><i style="width:${pct}%"></i></span>` : `<span>${dur}</span>`);
@@ -288,7 +304,7 @@ function renderEpisode(id) {
         ${ep.latin ? `<p class="latin">${esc(ep.latin)}</p>` : ""}
         <div class="ep-facts">
           ${ep.points ? `<span class="kao">${esc(ep.points)}</span>` : ""}
-          <span>${fmtTime(ep.duration)}</span>
+          <span data-role="dur">${fmtTime(epDur(id))}</span>
           <span>${esc(ep.date)}</span>
           <span>${esc(ch ? ch.title : "")}</span>
         </div>
@@ -300,13 +316,14 @@ function renderEpisode(id) {
         <button class="big-play ${S.current === id && !S.audio?.paused ? "" : "paused"}" aria-label="播放或暂停">
           ${S.current === id && !S.audio?.paused ? I.pause : I.play}
         </button>
-        <input class="seek-slider" type="range" min="0" max="${ep.duration}" step="1" value="${Math.min(pos, ep.duration)}" aria-label="进度">
+        <input class="seek-slider" type="range" min="0" max="${epDur(id)}" step="1" value="${Math.min(pos, epDur(id))}" aria-label="进度">
       </div>
       <div class="time-row">
         <span data-role="cur">${fmtTime(pos)}</span>
-        <span>${fmtTime(ep.duration)}</span>
+        <span data-role="dur">${fmtTime(epDur(id))}</span>
       </div>
       <div class="chip-row">
+        ${voicesOf(ep).length > 1 ? `<button class="chip voice-chip">${I.mic.replace('width="24"', 'width="15" height="15"')} ${esc(curVoice(ep).label)}</button>` : ""}
         <button class="chip speed-chip" data-speed="${curSpeed}">${fmtSpeed(curSpeed)}</button>
         <button class="chip done-chip ${done ? "active" : ""}">${done ? I.check.replace('width="24"', 'width="15" height="15"') + " 已听完" : "标记已听"}</button>
         <button class="chip cache-chip" ${cached ? "disabled" : ""}>${I.download.replace('width="24"','width="15" height="15"')} ${cached ? "已存离线" : "存到手机离线听"}</button>
@@ -338,7 +355,14 @@ function renderEpisode(id) {
   slider.addEventListener("change", () => {
     if (S.current !== id) playerLoad(id, { autoplay: S.audio && !S.audio.paused });
     S.audio.currentTime = Number(slider.value);
-    LS.set(`senpod.pos.${id}`, Number(slider.value));
+    savePos(id, Number(slider.value));
+  });
+
+  const voiceChip = $(".voice-chip", app);
+  if (voiceChip) voiceChip.addEventListener("click", () => {
+    const vs = voicesOf(ep);
+    const next = vs[(vs.findIndex(v => v.id === curVoice(ep).id) + 1) % vs.length];
+    switchVoice(id, next.id);
   });
 
   $(".speed-chip", app).addEventListener("click", e => {
@@ -368,7 +392,7 @@ function renderEpisode(id) {
         cacheState.textContent = `正在装进书包… ${pctDone}%`;
         cacheState.classList.remove("ok");
       });
-      LS.set(`senpod.cached.${id}`, true);
+      LS.set(cacheKeyOf(id, curVoice(epById(id)).id), true);
       btn.innerHTML = `${I.download.replace('width="24"','width="15" height="15"')} 已存离线`;
       cacheState.textContent = "已存进书包,没网也能听。";
       cacheState.classList.add("ok");
@@ -527,34 +551,65 @@ function ensureAudio() {
   return a;
 }
 
+/* src 刚赋值时同步设 currentTime 会被浏览器丢弃(换源瞬间 readyState 仍是旧资源的,
+   load 算法异步才复位),故一律等 loadedmetadata 再 seek;
+   带 src 令牌防止快速换集时旧 seek 串到新源上 */
+function seekWhenReady(a, t, srcToken) {
+  a.addEventListener("loadedmetadata", () => { if (a.src === srcToken) a.currentTime = t; }, { once: true });
+}
+
 function playerLoad(id, { autoplay = true, seekTo = null } = {}) {
   const ep = epById(id);
   if (!ep) return;
   const a = ensureAudio();
   if (S.current !== id) {
     /* 记住上一集的位置 */
-    if (S.current) LS.set(`senpod.pos.${S.current}`, Math.floor(a.currentTime || posOf(S.current)));
+    if (S.current) savePos(S.current, Math.floor(a.currentTime || posOf(S.current)));
     S.current = id;
-    a.src = ep.audio;
+    a.src = curVoice(ep).audio;
     a.playbackRate = speedGet();
-    a.currentTime = seekTo ?? Math.min(posOf(id), Math.max(0, ep.duration - 2));
+    seekWhenReady(a, seekTo ?? Math.min(posOf(id), Math.max(0, epDur(id) - 2)), a.src);
     recentSet(ep, a.currentTime);
     syncPlayerBar();
   }
   if (autoplay) a.play().catch(() => {});
 }
 
+/* 切换本集声音:偏好全局记住;正在播的这集无缝换源,进度留在同一秒 */
+function switchVoice(epId, vId) {
+  const ep = epById(epId);
+  if (!ep || curVoice(ep).id === vId) return;
+  const oldV = curVoice(ep);
+  const pos = (S.current === epId && S.audio) ? Math.floor(S.audio.currentTime) : posOf(epId);
+  LS.set(posKeyOf(epId, oldV.id), pos);
+  voiceSet(vId);
+  if (S.current === epId) {
+    const nv = curVoice(ep);
+    const a = S.audio;
+    const wasPlaying = !a.paused;
+    a.src = nv.audio;
+    a.playbackRate = speedGet();
+    const seek = pos > 0 && pos < Math.max(0, nv.duration - 2) ? pos : 0;
+    seekWhenReady(a, seek, a.src);
+    savePos(epId, seek);
+    recentSet(ep, seek);
+    if (wasPlaying) a.play().catch(() => {});
+    syncPlayerBar();
+  }
+  if (S.viewEp === epId) render(); else updatePlayButtons();
+}
+
 function playerToggle(id) {
   const a = ensureAudio();
   if (S.current !== id) { playerLoad(id); return; }
-  if (a.paused) a.play().catch(() => {}); else { a.pause(); LS.set(`senpod.pos.${id}`, Math.floor(a.currentTime)); recentSet(epById(id), a.currentTime); }
+  if (a.paused) a.play().catch(() => {}); else { a.pause(); savePos(id, Math.floor(a.currentTime)); recentSet(epById(id), a.currentTime); }
 }
 
 function onTime() {
   const a = S.audio, id = S.current;
   if (!a || !id) return;
   const now = Date.now();
-  if (now - S.lastSave > 5000) { S.lastSave = now; LS.set(`senpod.pos.${id}`, Math.floor(a.currentTime)); recentSet(epById(id), a.currentTime); }
+  if (now - S.lastSave > 5000) { S.lastSave = now; savePos(id, Math.floor(a.currentTime)); recentSet(epById(id), a.currentTime); }
   const dur = epDur(id);
   if (a.currentTime >= dur * 0.95 && !LS.get(`senpod.done.${id}`, false)) LS.set(`senpod.done.${id}`, true);
   /* 刷新界面进度 */
@@ -575,7 +630,7 @@ function onTime() {
 function onEnded() {
   const id = S.current;
   if (!id) return;
-  LS.set(`senpod.pos.${id}`, 0);
+  savePos(id, 0);
   LS.set(`senpod.done.${id}`, true);
   recentSet(epById(id), 0);
   /* 自动播下一集 */
@@ -643,6 +698,7 @@ function buildPlayerDom() {
       </div>
       <div class="sheet-chips">
         <button class="chip speed-chip-sheet" id="sheet-speed">1.0×</button>
+        <button class="chip" id="sheet-voice" hidden aria-label="切换声音"></button>
         <a class="chip" id="sheet-open-ep" href="#/">打开文稿</a>
       </div>
     </div>
@@ -661,6 +717,13 @@ function buildPlayerDom() {
     const cur = S.audio ? S.audio.playbackRate : speedGet();
     setSpeed(SPEEDS[(SPEEDS.indexOf(cur) + 1) % SPEEDS.length]);
   });
+  $("#sheet-voice").addEventListener("click", () => {
+    if (!S.current) return;
+    const ep = epById(S.current);
+    const vs = voicesOf(ep);
+    const next = vs[(vs.findIndex(v => v.id === curVoice(ep).id) + 1) % vs.length];
+    switchVoice(S.current, next.id);
+  });
   $("#sheet-back10").addEventListener("click", () => { if (S.audio) S.audio.currentTime = Math.max(0, S.audio.currentTime - 10); });
   $("#sheet-fwd10").addEventListener("click", () => { if (S.audio) S.audio.currentTime = Math.min(epDur(S.current), S.audio.currentTime + 10); });
   $("#sheet-prev").addEventListener("click", () => { const ep = epById(S.current); const p = allEps()[epIndex(ep) - 1]; if (p) playerLoad(p.id); });
@@ -677,15 +740,21 @@ function syncPlayerBar() {
   const ch = chapterOf(ep);
   $("#pb-stamp").textContent = numToCn(ep.no);
   $("#pb-name").textContent = ep.title;
-  $("#pb-sub").textContent = `${ch ? ch.title + " · " : ""}听到 ${fmtTime(S.audio?.currentTime || posOf(ep.id))} / ${fmtTime(ep.duration)}`;
+  $("#pb-sub").textContent = `${ch ? ch.title + " · " : ""}听到 ${fmtTime(S.audio?.currentTime || posOf(ep.id))} / ${fmtTime(epDur(ep.id))}`;
   $("#sheet-stamp").textContent = numToCn(ep.no);
   $("#sheet-name").textContent = ep.title;
   $("#sheet-sub").textContent = `${ch ? ch.title + " · " : ""}${ep.points || ""}`;
   $("#sheet-open-ep").setAttribute("href", `#/episode/${ep.id}`);
   const slider = $("#sheet-slider");
-  slider.max = ep.duration;
+  slider.max = epDur(S.current);
   slider.value = Math.floor(S.audio?.currentTime || posOf(ep.id));
-  $("#sheet-dur").textContent = fmtTime(ep.duration);
+  $("#sheet-dur").textContent = fmtTime(epDur(S.current));
+  const sv = $("#sheet-voice");
+  const vs = voicesOf(ep);
+  if (vs.length > 1) {
+    sv.hidden = false;
+    sv.innerHTML = `${I.mic.replace('width="24"', 'width="15" height="15"')} ${esc(curVoice(ep).label)}`;
+  } else sv.hidden = true;
   $("#sheet-speed").textContent = fmtSpeed(S.audio ? S.audio.playbackRate : speedGet());
   $("#pb-speed").textContent = fmtSpeed(S.audio ? S.audio.playbackRate : speedGet());
   bar.classList.add("show");
@@ -729,7 +798,7 @@ function setMediaSession() {
 
 /* ---------- 离线缓存 ---------- */
 async function cacheAudio(ep, onProgress) {
-  const res = await fetch(ep.audio, { cache: "no-store" });
+  const res = await fetch(curVoice(ep).audio, { cache: "no-store" });
   if (!res.ok) throw new Error("HTTP " + res.status);
   const total = Number(res.headers.get("content-length")) || ep.duration * 20000;
   if (!res.body) { await res.blob(); onProgress(100); return; }
