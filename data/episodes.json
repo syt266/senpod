@@ -1,185 +1,353 @@
 {
-  "site": {
-    "name": "简听大学",
-    "latin": "SENPOD",
-    "motto": "把复习装进耳机"
+ "site": {
+  "name": "简听大学",
+  "latin": "SENPOD",
+  "motto": "把复习装进耳机"
+ },
+ "courses": [
+  {
+   "id": "agri-ento",
+   "title": "农业昆虫学",
+   "term": "期末复习",
+   "description": "先抛考题再讲解,每虫一集,配文稿与考点速查。",
+   "chapters": [
+    {
+     "id": "shuidao",
+     "title": "水稻害虫",
+     "status": "live"
+    },
+    {
+     "id": "dixia",
+     "title": "地下害虫",
+     "status": "live"
+    },
+    {
+     "id": "xiaomai",
+     "title": "小麦害虫",
+     "status": "live"
+    },
+    {
+     "id": "zaliang",
+     "title": "杂粮害虫",
+     "status": "live"
+    },
+    {
+     "id": "mianhua",
+     "title": "棉花害虫",
+     "status": "live"
+    },
+    {
+     "id": "zonglun",
+     "title": "总论·框架对比",
+     "status": "live"
+    }
+   ]
+  }
+ ],
+ "episodes": [
+  {
+   "id": "ep001",
+   "no": 1,
+   "course": "agri-ento",
+   "chapter": "shuidao",
+   "title": "稻飞虱",
+   "subtitle": "重点中的重点",
+   "latin": "Nilaparvata lugens · Sogatella furcifera · Laodelphax striatellus",
+   "points": "考点 37~47",
+   "duration": 561,
+   "audio": "audio/ep001-dao-fei-shi.mp3",
+   "transcript": "transcripts/html/ep001-dao-fei-shi.html",
+   "date": "2026-11-28",
+   "voices": [
+    {
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep001-dao-fei-shi.mp3",
+     "duration": 561
+    },
+    {
+     "id": "rongzhi",
+     "label": "荣老师版",
+     "audio": "audio/ep001-dao-fei-shi-rongzhi.mp3",
+     "duration": 564
+    },
+    {
+     "id": "liudichang",
+     "label": "刘DC版",
+     "audio": "audio/ep001-dao-fei-shi-liudichang.mp3",
+     "duration": 548
+    }
+   ]
   },
-  "courses": [
+  {
+   "id": "ep002",
+   "no": 2,
+   "course": "agri-ento",
+   "chapter": "shuidao",
+   "title": "水稻螟虫",
+   "subtitle": "三兄弟总对比",
+   "latin": "Chilo suppressalis · Tryporyza incertulas · Sesamia inferens",
+   "points": "考点 30~33",
+   "duration": 958,
+   "audio": "audio/ep002-shui-dao-ming-chong.mp3",
+   "transcript": "transcripts/html/ep002-shui-dao-ming-chong.html",
+   "date": "2026-11-29",
+   "voices": [
     {
-      "id": "agri-ento",
-      "title": "农业昆虫学",
-      "term": "期末复习",
-      "description": "先抛考题再讲解,每虫一集,配文稿与考点速查。",
-      "chapters": [
-        {
-          "id": "shuidao",
-          "title": "水稻害虫",
-          "status": "live"
-        },
-        {
-          "id": "dixia",
-          "title": "地下害虫",
-          "status": "live"
-        },
-        {
-          "id": "xiaomai",
-          "title": "小麦害虫",
-          "status": "planned"
-        },
-        {
-          "id": "zaliang",
-          "title": "杂粮害虫",
-          "status": "planned"
-        },
-        {
-          "id": "mianhua",
-          "title": "棉花害虫",
-          "status": "planned"
-        },
-        {
-          "id": "zonglun",
-          "title": "总论·框架对比",
-          "status": "planned"
-        }
-      ]
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep002-shui-dao-ming-chong.mp3",
+     "duration": 958
+    },
+    {
+     "id": "rongzhi",
+     "label": "荣老师版",
+     "audio": "audio/ep002-shui-dao-ming-chong-rongzhi.mp3",
+     "duration": 963
+    },
+    {
+     "id": "liudichang",
+     "label": "刘DC版",
+     "audio": "audio/ep002-shui-dao-ming-chong-liudichang.mp3",
+     "duration": 935
     }
-  ],
-  "episodes": [
+   ]
+  },
+  {
+   "id": "ep003",
+   "no": 3,
+   "course": "agri-ento",
+   "chapter": "shuidao",
+   "title": "稻纵卷叶螟",
+   "subtitle": "迁飞候鸟·卷叶裁缝",
+   "latin": "Cnaphalocrocis medinalis",
+   "points": "考点 34~36 + 习题 17~24",
+   "duration": 425,
+   "audio": "audio/ep003-dao-zong-juan-ye-ming.mp3",
+   "transcript": "transcripts/html/ep003-dao-zong-juan-ye-ming.html",
+   "date": "2026-11-29",
+   "voices": [
     {
-      "id": "ep001",
-      "no": 1,
-      "course": "agri-ento",
-      "chapter": "shuidao",
-      "title": "稻飞虱",
-      "subtitle": "重点中的重点",
-      "latin": "Nilaparvata lugens · Sogatella furcifera · Laodelphax striatellus",
-      "points": "考点 37~47",
-      "duration": 561,
-      "audio": "audio/ep001-dao-fei-shi.mp3",
-      "transcript": "transcripts/html/ep001-dao-fei-shi.html",
-      "date": "2026-11-28",
-      "voices": [
-        {
-          "id": "main",
-          "label": "杨田版",
-          "audio": "audio/ep001-dao-fei-shi.mp3",
-          "duration": 561
-        },
-        {
-          "id": "rongzhi",
-          "label": "荣老师版",
-          "audio": "audio/ep001-dao-fei-shi-rongzhi.mp3",
-          "duration": 564
-        },
-        {
-          "id": "liudichang",
-          "label": "刘DC版",
-          "audio": "audio/ep001-dao-fei-shi-liudichang.mp3",
-          "duration": 548
-        }
-      ]
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep003-dao-zong-juan-ye-ming.mp3",
+     "duration": 425
     },
     {
-      "id": "ep002",
-      "no": 2,
-      "course": "agri-ento",
-      "chapter": "shuidao",
-      "title": "水稻螟虫",
-      "subtitle": "三兄弟总对比",
-      "latin": "Chilo suppressalis · Tryporyza incertulas · Sesamia inferens",
-      "points": "考点 30~33",
-      "duration": 958,
-      "audio": "audio/ep002-shui-dao-ming-chong.mp3",
-      "transcript": "transcripts/html/ep002-shui-dao-ming-chong.html",
-      "date": "2026-11-29",
-      "voices": [
-        {
-          "id": "main",
-          "label": "杨田版",
-          "audio": "audio/ep002-shui-dao-ming-chong.mp3",
-          "duration": 958
-        },
-        {
-          "id": "rongzhi",
-          "label": "荣老师版",
-          "audio": "audio/ep002-shui-dao-ming-chong-rongzhi.mp3",
-          "duration": 963
-        },
-        {
-          "id": "liudichang",
-          "label": "刘DC版",
-          "audio": "audio/ep002-shui-dao-ming-chong-liudichang.mp3",
-          "duration": 935
-        }
-      ]
+     "id": "rongzhi",
+     "label": "荣老师版",
+     "audio": "audio/ep003-dao-zong-juan-ye-ming-rongzhi.mp3",
+     "duration": 427
     },
     {
-      "id": "ep003",
-      "no": 3,
-      "course": "agri-ento",
-      "chapter": "shuidao",
-      "title": "稻纵卷叶螟",
-      "subtitle": "迁飞候鸟·卷叶裁缝",
-      "latin": "Cnaphalocrocis medinalis",
-      "points": "考点 34~36 + 习题 17~24",
-      "duration": 425,
-      "audio": "audio/ep003-dao-zong-juan-ye-ming.mp3",
-      "transcript": "transcripts/html/ep003-dao-zong-juan-ye-ming.html",
-      "date": "2026-11-29",
-      "voices": [
-        {
-          "id": "main",
-          "label": "杨田版",
-          "audio": "audio/ep003-dao-zong-juan-ye-ming.mp3",
-          "duration": 425
-        },
-        {
-          "id": "rongzhi",
-          "label": "荣老师版",
-          "audio": "audio/ep003-dao-zong-juan-ye-ming-rongzhi.mp3",
-          "duration": 427
-        },
-        {
-          "id": "liudichang",
-          "label": "刘DC版",
-          "audio": "audio/ep003-dao-zong-juan-ye-ming-liudichang.mp3",
-          "duration": 417
-        }
-      ]
-    },
-    {
-      "id": "ep004",
-      "no": 4,
-      "course": "agri-ento",
-      "chapter": "dixia",
-      "title": "地老虎",
-      "subtitle": "地下害虫头号战犯",
-      "latin": "Agrotis ypsilon · A. segetum · A. tokionis",
-      "points": "考点 21~26",
-      "duration": 471,
-      "audio": "audio/ep004-di-lao-hu.mp3",
-      "transcript": "transcripts/html/ep004-di-lao-hu.html",
-      "date": "2026-11-29",
-      "voices": [
-        {
-          "id": "main",
-          "label": "杨田版",
-          "audio": "audio/ep004-di-lao-hu.mp3",
-          "duration": 471
-        },
-        {
-          "id": "rongzhi",
-          "label": "荣老师版",
-          "audio": "audio/ep004-di-lao-hu-rongzhi.mp3",
-          "duration": 473
-        },
-        {
-          "id": "liudichang",
-          "label": "刘DC版",
-          "audio": "audio/ep004-di-lao-hu-liudichang.mp3",
-          "duration": 469
-        }
-      ]
+     "id": "liudichang",
+     "label": "刘DC版",
+     "audio": "audio/ep003-dao-zong-juan-ye-ming-liudichang.mp3",
+     "duration": 417
     }
-  ]
+   ]
+  },
+  {
+   "id": "ep004",
+   "no": 4,
+   "course": "agri-ento",
+   "chapter": "dixia",
+   "title": "地老虎",
+   "subtitle": "地下害虫头号战犯",
+   "latin": "Agrotis ypsilon · A. segetum · A. tokionis",
+   "points": "考点 21~26",
+   "duration": 471,
+   "audio": "audio/ep004-di-lao-hu.mp3",
+   "transcript": "transcripts/html/ep004-di-lao-hu.html",
+   "date": "2026-11-29",
+   "voices": [
+    {
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep004-di-lao-hu.mp3",
+     "duration": 471
+    },
+    {
+     "id": "rongzhi",
+     "label": "荣老师版",
+     "audio": "audio/ep004-di-lao-hu-rongzhi.mp3",
+     "duration": 473
+    },
+    {
+     "id": "liudichang",
+     "label": "刘DC版",
+     "audio": "audio/ep004-di-lao-hu-liudichang.mp3",
+     "duration": 469
+    }
+   ]
+  },
+  {
+   "id": "ep005",
+   "no": 5,
+   "course": "agri-ento",
+   "chapter": "dixia",
+   "title": "蝼蛄",
+   "subtitle": "土里推土机",
+   "latin": "Gryllotalpa orientalis · G. unispina",
+   "points": "考点 17~20",
+   "duration": 277,
+   "audio": "audio/ep005-lou-gu.mp3",
+   "transcript": "transcripts/html/ep005-lou-gu.html",
+   "date": "2026-11-30"
+  },
+  {
+   "id": "ep006",
+   "no": 6,
+   "course": "agri-ento",
+   "chapter": "dixia",
+   "title": "蛴螬",
+   "subtitle": "铁憨憨·虫窝户",
+   "latin": "Holotrichia parallela · H. oblita · Anomala corpulenta",
+   "points": "考点 12~16",
+   "duration": 255,
+   "audio": "audio/ep006-qi-cao.mp3",
+   "transcript": "transcripts/html/ep006-qi-cao.html",
+   "date": "2026-11-30"
+  },
+  {
+   "id": "ep007",
+   "no": 7,
+   "course": "agri-ento",
+   "chapter": "dixia",
+   "title": "金针虫",
+   "subtitle": "磕头虫家的铁签子",
+   "latin": "Pleonomus canaliculatus · Agriotes subvittatus",
+   "points": "考点 27~29",
+   "duration": 236,
+   "audio": "audio/ep007-jin-zhen-chong.mp3",
+   "transcript": "transcripts/html/ep007-jin-zhen-chong.html",
+   "date": "2026-11-30"
+  },
+  {
+   "id": "ep008",
+   "no": 8,
+   "course": "agri-ento",
+   "chapter": "xiaomai",
+   "title": "小麦吸浆虫",
+   "subtitle": "麦粒里的偷浆贼",
+   "latin": "Sitodiplosis mosellana · Contarinia tritici",
+   "points": "考点 51~55",
+   "duration": 264,
+   "audio": "audio/ep008-xi-jiang-chong.mp3",
+   "transcript": "transcripts/html/ep008-xi-jiang-chong.html",
+   "date": "2026-11-30"
+  },
+  {
+   "id": "ep009",
+   "no": 9,
+   "course": "agri-ento",
+   "chapter": "xiaomai",
+   "title": "黏虫",
+   "subtitle": "行军虫·大胃王",
+   "latin": "Mythimna separata",
+   "points": "考点 56~59 + 49",
+   "duration": 228,
+   "audio": "audio/ep009-nian-chong.mp3",
+   "transcript": "transcripts/html/ep009-nian-chong.html",
+   "date": "2026-11-30"
+  },
+  {
+   "id": "ep010",
+   "no": 10,
+   "course": "agri-ento",
+   "chapter": "xiaomai",
+   "title": "麦蚜与麦蜘蛛",
+   "subtitle": "蜜露工厂·双螨档案",
+   "latin": "Schizaphis graminum · Sitobion avenae · Rhopalosiphum padi · Petrobia latens · Penthaleus major",
+   "points": "考点 60~61",
+   "duration": 252,
+   "audio": "audio/ep010-mai-ya-mai-zhi-zhu.mp3",
+   "transcript": "transcripts/html/ep010-mai-ya-mai-zhi-zhu.html",
+   "date": "2026-11-30"
+  },
+  {
+   "id": "ep011",
+   "no": 11,
+   "course": "agri-ento",
+   "chapter": "zaliang",
+   "title": "东亚飞蝗",
+   "subtitle": "宅男变劫匪",
+   "latin": "Locusta migratoria manilensis",
+   "points": "考点 62~65 + 50",
+   "duration": 231,
+   "audio": "audio/ep011-dong-ya-fei-huang.mp3",
+   "transcript": "transcripts/html/ep011-dong-ya-fei-huang.html",
+   "date": "2026-11-30"
+  },
+  {
+   "id": "ep012",
+   "no": 12,
+   "course": "agri-ento",
+   "chapter": "zaliang",
+   "title": "玉米螟",
+   "subtitle": "打孔机·钻心虫",
+   "latin": "Ostrinia furnacalis · O. nubilalis",
+   "points": "考点 66~69 + 48",
+   "duration": 246,
+   "audio": "audio/ep012-yu-mi-ming.mp3",
+   "transcript": "transcripts/html/ep012-yu-mi-ming.html",
+   "date": "2026-11-30"
+  },
+  {
+   "id": "ep013",
+   "no": 13,
+   "course": "agri-ento",
+   "chapter": "mianhua",
+   "title": "棉蚜",
+   "subtitle": "开挂的克隆大军",
+   "latin": "Aphis gossypii",
+   "points": "考点 70~73",
+   "duration": 208,
+   "audio": "audio/ep013-mian-ya.mp3",
+   "transcript": "transcripts/html/ep013-mian-ya.html",
+   "date": "2026-11-30"
+  },
+  {
+   "id": "ep014",
+   "no": 14,
+   "course": "agri-ento",
+   "chapter": "mianhua",
+   "title": "棉盲蝽",
+   "subtitle": "破叶疯刺客",
+   "latin": "Apolygus lucorum · Adelphocoris suturalis",
+   "points": "考点 74~77",
+   "duration": 246,
+   "audio": "audio/ep014-mian-mang-chun.mp3",
+   "transcript": "transcripts/html/ep014-mian-mang-chun.html",
+   "date": "2026-11-30"
+  },
+  {
+   "id": "ep015",
+   "no": 15,
+   "course": "agri-ento",
+   "chapter": "mianhua",
+   "title": "棉铃虫",
+   "subtitle": "分区防守四阵型",
+   "latin": "Helicoverpa armigera",
+   "points": "考点 78~81",
+   "duration": 259,
+   "audio": "audio/ep015-mian-ling-chong.mp3",
+   "transcript": "transcripts/html/ep015-mian-ling-chong.html",
+   "date": "2026-11-30"
+  },
+  {
+   "id": "ep016",
+   "no": 16,
+   "course": "agri-ento",
+   "chapter": "zonglun",
+   "title": "总论",
+   "subtitle": "五世界毕业总复习",
+   "latin": "五类害虫 · 一条主线 · 一张对比表",
+   "points": "考点 1~11 + 88~94",
+   "duration": 342,
+   "audio": "audio/ep016-zong-lun-dui-bi.mp3",
+   "transcript": "transcripts/html/ep016-zong-lun-dui-bi.html",
+   "date": "2026-11-30"
+  }
+ ]
 }
