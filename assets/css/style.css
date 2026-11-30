@@ -5,10 +5,13 @@
    ============================================================ */
 
 :root {
-  /* 底与板 */
-  --bg: #edf3fd;
-  --panel: #ffffff;
-  --panel-lo: #dde8fa;
+  /* 底与板:玻璃化——panel 即半透明白,画透进来 */
+  --bg: #fdf4e3;            /* 画自己的纸底色 */
+  --panel: rgba(255, 255, 255, 0.74);
+  --panel-lo: rgba(221, 232, 250, 0.55);
+  /* 玻璃:透明度推拉条实时改写(1%~100%),越透磨砂越强 */
+  --glass: rgba(255, 255, 255, 0.74);
+  --glass-blur: 2.9px;
   /* 墨与描边 */
   --ink: #1e2a5a;
   --ink-2: #5b6b94;
@@ -40,9 +43,36 @@ body {
   line-height: 2;
   color: var(--ink);
   background: var(--bg);
-  background-image: repeating-conic-gradient(var(--dither) 0 25%, transparent 0 50%);
-  background-size: 8px 8px;
   min-height: 100dvh;
+}
+
+/* 完整插画背景:contain 居中绝不裁切,纸色延展,网点统一质感 */
+.bg-layer { position: fixed; inset: 0; z-index: -2; background: var(--bg); }
+.bg-layer img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; object-position: center 45%;
+}
+.bg-layer::after {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-conic-gradient(var(--dither) 0 25%, transparent 0 50%);
+  background-size: 8px 8px;
+}
+
+/* 玻璃面板统一磨砂:硬边框保留,画被磨平透进来 */
+.px-box, .px-btn, .topbar, .play-desk, .notes-wrap, .quiz-note,
+.result-card, .player-bar, .chip, .ep-nav a, .search-box input,
+.resume-card, .chapter-card, .course-card, .site-foot, .sheet,
+.shelf-course, .icon-btn, .ep-facts span, .course-facts span {
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+/* 铭牌:实白小兜底,裸字永远可读 */
+.plate {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 0 10px;
+  box-shadow: var(--px-shadow-sm);
 }
 
 img, svg { image-rendering: pixelated; }
@@ -102,6 +132,32 @@ button { font-family: inherit; }
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+
+/* ---------- 透明度推拉条(顶栏) ---------- */
+
+.glass-ctl {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--ink);
+  background: var(--panel-lo); border: 3px solid var(--ink); padding: 1px 10px;
+}
+.glass-ctl input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  width: 104px; height: 20px; background: transparent; cursor: pointer;
+}
+.glass-ctl input[type="range"]::-webkit-slider-runnable-track {
+  height: 10px; border: 3px solid var(--ink); background: rgba(255, 255, 255, 0.65);
+}
+.glass-ctl input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px; border-radius: 0;
+  background: var(--yellow); border: 3px solid var(--ink); margin-top: -5px;
+}
+.glass-ctl input[type="range"]::-moz-range-track {
+  height: 10px; border: 3px solid var(--ink); background: rgba(255, 255, 255, 0.65);
+}
+.glass-ctl input[type="range"]::-moz-range-thumb {
+  width: 14px; height: 14px; border: 3px solid var(--ink); border-radius: 0; background: var(--yellow);
+}
+.glass-ctl b { min-width: 32px; text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; }
 
 /* ---------- 顶栏 ---------- */
 
@@ -739,6 +795,11 @@ button { font-family: inherit; }
 
 @media (max-width: 640px) {
   .page { padding-top: 14px; }
+  .topbar { flex-wrap: wrap; row-gap: 8px; }
+  .topbar-actions { flex: 1 1 100%; justify-content: space-between; }
+  .glass-ctl { flex: none; white-space: nowrap; gap: 6px; padding: 1px 8px; }
+  .glass-ctl input[type="range"] { width: 84px; }
+  .glass-ctl b { min-width: 28px; }
   .ep-cards { grid-template-columns: 1fr; }
   .hero h1 { font-size: 24px; }
   .ep-head { gap: 13px; }

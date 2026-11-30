@@ -164,12 +164,8 @@ function renderHome() {
         </div>
       </div>
     </section>
-    <figure class="hero-pic px-box">
-      <img src="assets/hero.webp" alt="五个像素小孩:中间的小孩戴上耳机捧书入定,头顶 SenPod 云朵徽章" width="1536" height="1024" loading="eager">
-      <figcaption>戴上耳机 · 复习入定</figcaption>
-    </figure>
     ${showResume ? resumeCard(recentEp, recent.pos) : ""}
-    <div class="section-label">我的课程</div>
+    <div class="section-label"><span class="plate">我的课程</span></div>
     <div class="courses">
       <a class="shelf-course px-box" href="#/course/${c.id}">
         <span class="shelf-top">
@@ -204,8 +200,8 @@ function worldSection(ch) {
   const blocks = eps.map(e => doneOf(e.id) ? `<i class="ok"></i>` : `<i></i>`).join("");
   return `
   <div class="world-head" id="world-${esc(ch.id)}">
-    <span class="world-tag">WORLD ${worldNoOf(ch)}</span><h2>${esc(ch.title)}</h2><span class="rule"></span>
-    <span class="world-done">${blocks}通关 ${done}/${eps.length}</span>
+    <span class="world-tag">WORLD ${worldNoOf(ch)}</span><h2 class="plate">${esc(ch.title)}</h2><span class="rule"></span>
+    <span class="world-done plate">${blocks}通关 ${done}/${eps.length}</span>
   </div>
   <div class="ep-cards">${eps.map(worldEpCard).join("")}</div>`;
 }
@@ -243,7 +239,7 @@ function bindVoiceChips() {
 function resumeCard(ep, pos) {
   const ch = chapterOf(ep);
   return `
-  <div class="section-label">继续收听</div>
+  <div class="section-label"><span class="plate">继续收听</span></div>
   <a class="resume-card" href="#/episode/${ep.id}" data-ep-play="${ep.id}">
     ${stampSvg(ep.no)}
     <span class="resume-main">
@@ -296,7 +292,7 @@ function renderCourse(cid) {
     ${live.length > 1 ? `<div class="world-jump">${jumpChips}</div>` : ""}
     ${live.map(ch => worldSection(ch)).join("")}
     ${planned.length ? `
-      <div class="section-label">备课本 · 计划中</div>
+      <div class="section-label"><span class="plate">备课本 · 计划中</span></div>
       <div class="roadmap">${planned.map(ch => `<span class="tag">${esc(ch.title)}</span>`).join("")}</div>
     ` : ""}
   `;
@@ -345,7 +341,7 @@ function renderChapter(cid) {
       <h1><span class="world-tag">WORLD ${worldNoOf(ch)}</span> ${esc(ch.title)}</h1>
       <p class="sub">${done}/${eps.length} 已听 · 每虫一集,逐个击破</p>
     </div>
-    <div class="section-label">本章播客</div>
+    <div class="section-label"><span class="plate">本章播客</span></div>
     <ul class="ep-list" style="background:var(--paper-hi);border:1px solid var(--rule-soft);border-radius:14px;box-shadow:var(--shadow);padding:6px 10px">
       ${eps.map(epRowHtml).join("")}
     </ul>
@@ -430,7 +426,7 @@ function renderEpisode(id) {
       <div class="cache-state" data-role="cache-state" style="display:none"></div>
     </section>
 
-    <div class="section-label">笔记本 · 文稿</div>
+    <div class="section-label"><span class="plate">笔记本 · 文稿</span></div>
     <div class="notes-wrap"><div class="notes" data-role="notes"><div class="boot-note">翻开文稿…</div></div></div>
     <div data-role="quiz-slot"></div>
 
@@ -922,6 +918,24 @@ async function boot() {
     return;
   }
   buildPlayerDom();
+  /* 玻璃透明度滑条:1%~100%,越透磨砂越强;选择记 localStorage(首屏由 index.html 内联脚本预写变量防闪) */
+  const gr = document.getElementById("glassRange");
+  if (gr) {
+    const gv = document.getElementById("glassVal");
+    const applyGlass = () => {
+      const v = Number(gr.value);
+      const a = 0.01 + ((v - 1) / 99) * 0.99;
+      const s = document.documentElement.style;
+      s.setProperty("--glass", `rgba(255,255,255,${a.toFixed(2)})`);
+      s.setProperty("--glass-blur", (1 + (1 - a) * 8).toFixed(1) + "px");
+      if (gv) gv.textContent = Math.round(a * 100) + "%";
+      LS.set("senpod.glass", v);
+    };
+    const saved = LS.get("senpod.glass");
+    if (typeof saved === "number" && saved >= 1 && saved <= 100) gr.value = saved;
+    gr.addEventListener("input", applyGlass);
+    applyGlass();
+  }
   window.addEventListener("hashchange", () => { render(); closeSheet(); });
   render();
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
