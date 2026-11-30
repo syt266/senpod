@@ -120,7 +120,13 @@ button { font-family: inherit; }
   border: 3px solid var(--ink);
   box-shadow: var(--px-shadow-sm);
   flex: none; user-select: none;
+  /* 方块尺寸固定,字不能换行:两字(拾壹~拾陆)按比例缩,单字保持原大 */
+  font-size: var(--stamp-fs, 1em);
+  line-height: 1;
+  white-space: nowrap;
 }
+.stamp[data-len="2"] { font-size: calc(var(--stamp-fs, 1em) * 0.85); }
+.stamp[data-len="3"] { font-size: calc(var(--stamp-fs, 1em) * 0.58); }
 .stamp svg { width: 100%; height: 100%; }
 
 /* 重点高亮:明黄荧光块 */
@@ -253,7 +259,7 @@ button { font-family: inherit; }
 .shelf-cq {
   width: 52px; height: 52px; flex: none;
   border: 3px solid var(--ink); background: var(--yellow); color: #111;
-  display: grid; place-items: center; font-size: 24px;
+  display: grid; place-items: center; font-size: 24px; line-height: 1;
   box-shadow: var(--px-shadow-sm);
 }
 .shelf-title { flex: 1; min-width: 0; }
@@ -290,7 +296,7 @@ button { font-family: inherit; }
 .course .cq {
   width: 40px; height: 40px; flex: none;
   border: 3px solid var(--ink); background: var(--yellow); color: #111;
-  display: grid; place-items: center; font-size: 12px;
+  display: grid; place-items: center; font-size: 12px; line-height: 1;
   box-shadow: var(--px-shadow-sm);
 }
 .course b { display: block; font-size: 12px; text-align: left; }
@@ -342,6 +348,7 @@ button { font-family: inherit; }
   font-size: 12px; padding: 0 8px; box-shadow: var(--px-shadow-sm);
 }
 .ep-top { display: flex; align-items: center; gap: 10px; padding-right: 30px; }
+.ep-top.has-clear { padding-right: 84px; } /* 给右上角 ★ CLEAR 印章留位,窄屏标题不与印章打架 */
 .ep-no {
   border: 3px solid var(--ink); background: var(--yellow); color: #111;
   font-size: 12px; padding: 0 8px; flex: none;
@@ -399,7 +406,7 @@ button { font-family: inherit; }
   padding: 14px 16px; text-decoration: none; margin-top: 6px;
 }
 .resume-card:active { transform: translate(4px, 4px); box-shadow: none; }
-.resume-card .stamp { width: 44px; height: 44px; font-size: 20px; }
+.resume-card .stamp { width: 44px; height: 44px; --stamp-fs: 20px; }
 .resume-main { flex: 1; min-width: 0; }
 .resume-main em { font-style: normal; font-size: 12px; color: var(--accent-deep); letter-spacing: 0.1em; }
 .resume-main strong { display: block; font-size: 24px; line-height: 1.4; }
@@ -438,7 +445,7 @@ button { font-family: inherit; }
 }
 .chapter-card header:hover { background: var(--panel-lo); }
 .chapter-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.chapter-title .stamp { width: 40px; height: 40px; font-size: 19px; }
+.chapter-title .stamp { width: 40px; height: 40px; --stamp-fs: 19px; }
 .chapter-title strong { font-size: 24px; letter-spacing: 0.02em; display: block; line-height: 1.4; }
 .chapter-title small { color: var(--ink-3); font-size: 12px; }
 .chapter-count { color: var(--ink-2); font-size: 12px; flex: none; display: inline-flex; align-items: center; gap: 4px; }
@@ -479,7 +486,7 @@ button { font-family: inherit; }
 /* ---------- 单集页 ---------- */
 
 .ep-head { display: flex; gap: 16px; align-items: flex-start; margin: 10px 0 8px; }
-.ep-head .stamp { width: 64px; height: 64px; font-size: 30px; }
+.ep-head .stamp { width: 64px; height: 64px; --stamp-fs: 30px; }
 .ep-head-info { flex: 1; min-width: 0; }
 .ep-head-info h1 { margin: 2px 0; font-size: 24px; letter-spacing: 0.02em; line-height: 1.5; }
 .ep-head-info .subtitle { margin: 0 0 4px; color: var(--ink-2); font-size: 12px; }
@@ -550,7 +557,7 @@ button { font-family: inherit; }
   box-shadow: var(--px-shadow);
   padding: 18px 18px 12px; margin: 20px 0;
 }
-.notes { font-size: 12px; }
+.notes { font-size: 12px; overflow-wrap: anywhere; }
 .notes p {
   margin: 0 0 0.4em;
   line-height: 2.1em;
@@ -689,7 +696,7 @@ button { font-family: inherit; }
   width: 6px; background: var(--yellow);
 }
 .pb-stamp {
-  width: 42px; height: 42px; font-size: 20px;
+  width: 42px; height: 42px; --stamp-fs: 20px;
   cursor: pointer; flex: none; border: 3px solid var(--ink);
 }
 .pb-title { flex: 1; min-width: 0; cursor: pointer; }
@@ -742,7 +749,7 @@ button { font-family: inherit; }
   margin: 0 auto 16px;
 }
 .sheet-head { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; }
-.sheet-head .stamp { width: 56px; height: 56px; font-size: 26px; }
+.sheet-head .stamp { width: 56px; height: 56px; --stamp-fs: 26px; }
 .sheet-head strong { display: block; font-size: 24px; line-height: 1.4; }
 .sheet-head small { color: var(--ink-3); font-size: 12px; }
 .sheet-slider {
@@ -812,7 +819,7 @@ button { font-family: inherit; }
   .ep-cards { grid-template-columns: 1fr; }
   .hero h1 { font-size: 24px; }
   .ep-head { gap: 13px; }
-  .ep-head .stamp { width: 52px; height: 52px; font-size: 24px; }
+  .ep-head .stamp { width: 52px; height: 52px; --stamp-fs: 24px; }
   .notes { font-size: 12px; }
   .play-desk .big-row { flex-wrap: wrap; }
   .seek-slider { flex-basis: 100%; order: 3; }

@@ -94,8 +94,10 @@ const I = {
   next: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 5H18v14h-2.5zM5 5.8v12.4a1 1 0 0 0 1.55.83l9-6.2a1 1 0 0 0 0-1.66l-9-6.2A1 1 0 0 0 5 5.8z"/></svg>',
   mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
 };
-const stampSvg = (num, cls = "stamp") =>
-  `<span class="${cls}" aria-hidden="true">${typeof num === "number" ? numToCn(num) : num}</span>`;
+const stampSvg = (num, cls = "stamp") => {
+  const text = typeof num === "number" ? numToCn(num) : String(num);
+  return `<span class="${cls}" aria-hidden="true" data-len="${[...text].length}">${text}</span>`;
+};
 
 /* ---------- 路由 ---------- */
 const app = $("#app");
@@ -250,7 +252,7 @@ function worldEpCard(ep) {
   return `
   <article class="ep-card px-box">
     ${done ? `<span class="clear-stamp">★ CLEAR</span>` : ""}
-    <div class="ep-top"><span class="ep-no">${epWorldLabel(ep)}</span><h3><a href="#/episode/${ep.id}">${esc(ep.title)}</a></h3></div>
+    <div class="ep-top${done ? " has-clear" : ""}"><span class="ep-no">${epWorldLabel(ep)}</span><h3><a href="#/episode/${ep.id}">${esc(ep.title)}</a></h3></div>
     <div class="ep-meta"><span>${dur}</span><span>${esc(ep.points || "")}</span></div>
     <div class="px-progress" style="--w:${pct}%"><i></i></div>
     <div class="chips">${chips}</div>
@@ -869,10 +871,13 @@ function syncPlayerBar() {
   if (!S.current) { bar.classList.remove("show"); return; }
   const ep = epById(S.current);
   const ch = chapterOf(ep);
-  $("#pb-stamp").textContent = numToCn(ep.no);
+  const cn = numToCn(ep.no);
+  $("#pb-stamp").textContent = cn;
+  $("#pb-stamp").dataset.len = String([...cn].length);
   $("#pb-name").textContent = ep.title;
   $("#pb-sub").textContent = `${ch ? ch.title + " · " : ""}听到 ${fmtTime(S.audio?.currentTime || posOf(ep.id))} / ${fmtTime(epDur(ep.id))}`;
-  $("#sheet-stamp").textContent = numToCn(ep.no);
+  $("#sheet-stamp").textContent = cn;
+  $("#sheet-stamp").dataset.len = String([...cn].length);
   $("#sheet-name").textContent = ep.title;
   $("#sheet-sub").textContent = `${ch ? ch.title + " · " : ""}${ep.points || ""}`;
   $("#sheet-open-ep").setAttribute("href", `#/episode/${ep.id}`);
