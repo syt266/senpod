@@ -503,17 +503,8 @@ function renderEpisode(id) {
   /* 播放控制绑定 */
   const bigPlay = $(".big-play", app);
   bigPlay.addEventListener("click", () => playerToggle(id));
-  const slider = $(".seek-slider", app);
-  const curLabel = $('[data-role="cur"]', app);
-  slider.addEventListener("input", () => {
-    if (S.current !== id) playerLoad(id, { autoplay: S.audio && !S.audio.paused });
-    S.audio.currentTime = Number(slider.value);
-  });
-  slider.addEventListener("change", () => {
-    if (S.current !== id) playerLoad(id, { autoplay: S.audio && !S.audio.paused });
-    S.audio.currentTime = Number(slider.value);
-    savePos(id, Number(slider.value));
-  });
+  /* 进度滑条:拖动中只预览,松手才 seek 一次(统一走 bindSeekSlider) */
+  bindSeekSlider($(".seek-slider", app), id);
 
   const voiceChip = $(".voice-chip", app);
   if (voiceChip) voiceChip.addEventListener("click", () => {
@@ -562,6 +553,7 @@ function renderEpisode(id) {
   loadTranscript(ep);
   updatePlayButtons();
   syncPlayerBar();
+  refreshProgressUI();
 }
 
 /* 文稿加载与"笔记本化"排版 */
@@ -702,7 +694,12 @@ async function doSearch(q, results) {
 }
 
 /* ---------- 全局播放器 ---------- */
-const S = { current: null, viewEp: null, audio: null, playing: false, lastSave: 0 };
+const S = {
+  current: null, viewEp: null, audio: null, playing: false, lastSave: 0,
+  /* 进度同步状态:拖动中不回写 UI;换源后等 loadedmetadata 再 seek;令牌防快速换集串位 */
+  scrubbing: false, scrubSlider: null,
+  pendingSeek: null, pendingSeekToken: 0, srcToken: 0,
+};
 
 function ensureAudio() {
   if (S.audio) return S.audio;
@@ -711,31 +708,169 @@ function ensureAudio() {
   a.addEventListener("timeupdate", onTime);
   a.addEventListener("ended", onEnded);
   a.addEventListener("play", () => { S.playing = true; updatePlayButtons(); setMediaSession(); });
-  a.addEventListener("pause", () => { S.playing = false; updatePlayButtons(); });
+  a.addEventListener("pause", () => { S.playing = false; updatePlayButtons(); saveLastPos(); });
+  /* 元数据就绪:补打换源时挂起的 seek,并用真实时长校正 UI */
+  a.addEventListener("loadedmetadata", () => { applyPendingSeek(); reconcileDuration(); refreshProgressUI(); });
+  a.addEventListener("durationchange", reconcileDuration);
+  /* seek / 缓冲各阶段都刷一遍 UI,补上 timeupdate 间隔期间的空洞 */
+  a.addEventListener("seeking", refreshProgressUI);
+  a.addEventListener("seeked", refreshProgressUI);
+  a.addEventListener("waiting", refreshProgressUI);
+  a.addEventListener("stalled", refreshProgressUI);
+  a.addEventListener("canplay", refreshProgressUI);
+  a.addEventListener("playing", refreshProgressUI);
   S.audio = a;
   return a;
 }
 
-/* src 刚赋值时同步设 currentTime 会被浏览器丢弃(换源瞬间 readyState 仍是旧资源的,
-   load 算法异步才复位),故一律等 loadedmetadata 再 seek;
-   带 src 令牌防止快速换集时旧 seek 串到新源上 */
-function seekWhenReady(a, t, srcToken) {
-  a.addEventListener("loadedmetadata", () => { if (a.src === srcToken) a.currentTime = t; }, { once: true });
+function saveLastPos() {
+  if (S.current && epById(S.current) && S.audio && isFinite(S.audio.currentTime)) {
+    savePos(S.current, Math.floor(S.audio.currentTime));
+    recentSet(epById(S.current), S.audio.currentTime);
+  }
 }
 
-function playerLoad(id, { autoplay = true, seekTo = null } = {}) {
+/* 当前集的"可信时长":音频元数据加载后以真实时长为准,JSON 里的 duration 只是兜底。
+   两者不一致时,按 JSON 时长画的进度条会和声音错位——"声音与进度条不同步"的常见根因。 */
+function durOf(id) {
+  const a = S.audio;
+  const real = (id && S.current === id && a && isFinite(a.duration) && a.duration > 0) ? a.duration : null;
+  return real || epDur(id);
+}
+
+/* 换源 seek:src 刚赋值时同步设 currentTime 会被浏览器丢弃或落空(HAVE_NOTHING 时按规范
+   转为"默认播放起点",还可能被后续 seek 覆盖),一律记成 pendingSeek:
+   readyState 够了立即打,不够等 loadedmetadata;令牌防快速换集时旧 seek 串到新源上 */
+function loadSource(a, url, seekToT) {
+  S.srcToken++;
+  a.src = url;
+  S.pendingSeek = seekToT;
+  S.pendingSeekToken = S.srcToken;
+  applyPendingSeek();
+}
+
+function applyPendingSeek() {
+  const a = S.audio;
+  if (!a || S.pendingSeek == null || S.pendingSeekToken !== S.srcToken) { S.pendingSeek = null; return; }
+  if (a.readyState >= 1) {
+    let t = S.pendingSeek;
+    if (isFinite(a.duration) && a.duration > 0) t = Math.max(0, Math.min(t, a.duration - 0.25));
+    try { a.currentTime = t; } catch {}
+    S.pendingSeek = null;
+    refreshProgressUI();
+  }
+}
+
+/* 站内统一 seek 入口:加载未就绪也能正确落位;save=true 同时写进度记忆 */
+function seekTo(t, { save = false } = {}) {
+  const a = S.audio;
+  if (!a || !S.current) return;
+  const dur = durOf(S.current);
+  t = Math.max(0, Number(t) || 0);
+  if (isFinite(dur) && dur > 0) t = Math.min(t, dur);
+  if (a.readyState < 1) { S.pendingSeek = t; S.pendingSeekToken = S.srcToken; }
+  else { try { a.currentTime = t; } catch {} }
+  if (save) savePos(S.current, Math.floor(t));
+  recentSet(epById(S.current), t);
+  refreshProgressUI();
+}
+
+/* ---------- 拖动进度:显式状态代替 :active 探测 ----------
+   :active 在触屏拖动、鼠标移出滑条松手等场景会失效或卡住,导致拖动中被回写、
+   或拖完后进度条永远不再更新。拖动中只做预览,松手才真正 seek 一次。 */
+function beginScrub(slider) { S.scrubbing = true; S.scrubSlider = slider; }
+function endScrub() { S.scrubbing = false; S.scrubSlider = null; }
+
+function commitScrub(slider) {
+  if (!slider) return;
+  const v = Number(slider.value);
+  const target = slider.dataset.epId || S.current;
+  if (!target) return;
+  if (S.current !== target) playerLoad(target, { autoplay: S.audio && !S.audio.paused, seekTo: v });
+  else seekTo(v, { save: true });
+}
+
+function bindSeekSlider(slider, epId) {
+  if (!slider) return;
+  slider.dataset.epId = epId || "";
+  slider.addEventListener("pointerdown", () => beginScrub(slider));
+  slider.addEventListener("keydown", () => beginScrub(slider));  // 键盘微调同样先停回写
+  slider.addEventListener("input", () => {
+    if (!S.scrubbing) beginScrub(slider);
+    previewScrub(slider, Number(slider.value));
+  });
+  slider.addEventListener("change", () => commitScrub(slider));
+}
+
+/* 拖动预览:时间标签与迷你条即时跟随,不打 currentTime */
+function previewScrub(slider, v) {
+  const target = slider.dataset.epId || S.current;
+  const dur = durOf(target);
+  const pct = dur > 0 ? Math.min(100, Math.max(0, (v / dur) * 100)) : 0;
+  const pbBar = $("#pb-progress"); if (pbBar) pbBar.style.width = pct + "%";
+  if (slider.id === "sheet-slider") { const c = $("#sheet-cur"); if (c) c.textContent = fmtTime(v); }
+  else if (S.viewEp === target) { const cur = $('[data-role="cur"]', app); if (cur) cur.textContent = fmtTime(v); }
+}
+
+/* 把当前播放位置同步到所有进度 UI(迷你条 / 单集页滑条 / 展开面板);
+   正在被用户拖动的滑条不回写,避免拖动值和播放位置互相打架 */
+function refreshProgressUI() {
+  const a = S.audio;
+  if (!a || !S.current) return;
+  const id = S.current;
+  const dur = durOf(id);
+  const t = isFinite(a.currentTime) ? a.currentTime : 0;
+  const pct = dur > 0 ? Math.min(100, Math.max(0, (t / dur) * 100)) : 0;
+  const pbBar = $("#pb-progress"); if (pbBar) pbBar.style.width = pct + "%";
+  const pbSub = $("#pb-sub");
+  if (pbSub) pbSub.textContent = (a.readyState < 3 && !a.paused)
+    ? `缓冲中… ${fmtTime(t)} / ${fmtTime(dur)}`
+    : `听到 ${fmtTime(t)} / ${fmtTime(dur)}`;
+  const pageSlider = $(".seek-slider", app);
+  const pageScrubbed = S.scrubbing && S.scrubSlider === pageSlider;
+  if (pageSlider && S.viewEp === id && !pageScrubbed) pageSlider.value = Math.floor(t);
+  if (S.viewEp === id && !pageScrubbed) {
+    const cur = $('[data-role="cur"]', app); if (cur) cur.textContent = fmtTime(t);
+  }
+  const sheetSlider = $("#sheet-slider");
+  const sheetScrubbed = S.scrubbing && S.scrubSlider === sheetSlider;
+  if (sheetSlider && !sheetScrubbed) sheetSlider.value = Math.floor(t);
+  if (!sheetScrubbed) {
+    const sheetCur = $("#sheet-cur"); if (sheetCur) sheetCur.textContent = fmtTime(t);
+  }
+}
+
+/* JSON 里的 duration 与真实音频时长可能不一致 → 声音与进度条不同步。
+   元数据一到就用真实时长校正当前 UI(单集页时长、滑条 max、面板总时长)。 */
+function reconcileDuration() {
+  const a = S.audio;
+  if (!a || !S.current || !isFinite(a.duration) || a.duration <= 0) return;
+  const real = Math.floor(a.duration);
+  if (S.viewEp === S.current) {
+    $$('[data-role="dur"]', app).forEach(el => el.textContent = fmtTime(a.duration));
+    const slider = $(".seek-slider", app);
+    if (slider && Number(slider.max) !== real) slider.max = real;
+  }
+  const sheetSlider = $("#sheet-slider");
+  if (sheetSlider && Number(sheetSlider.max) !== real) sheetSlider.max = real;
+  const sheetDur = $("#sheet-dur"); if (sheetDur) sheetDur.textContent = fmtTime(a.duration);
+}
+
+function playerLoad(id, { autoplay = true, seekTo: seekToT = null } = {}) {
   const ep = epById(id);
   if (!ep) return;
   const a = ensureAudio();
   if (S.current !== id) {
     /* 记住上一集的位置 */
-    if (S.current) savePos(S.current, Math.floor(a.currentTime || posOf(S.current)));
+    saveLastPos();
     S.current = id;
-    a.src = curVoice(ep).audio;
     a.playbackRate = speedGet();
-    seekWhenReady(a, seekTo ?? Math.min(posOf(id), Math.max(0, epDur(id) - 2)), a.src);
-    recentSet(ep, a.currentTime);
+    const start = seekToT ?? Math.min(posOf(id), Math.max(0, epDur(id) - 2));
+    loadSource(a, curVoice(ep).audio, start);
+    recentSet(ep, start);
     syncPlayerBar();
+  } else if (seekToT != null) {
+    seekTo(seekToT);
   }
   if (autoplay) a.play().catch(() => {});
 }
@@ -745,17 +880,15 @@ function switchVoice(epId, vId) {
   const ep = epById(epId);
   if (!ep || curVoice(ep).id === vId) return;
   const oldV = curVoice(ep);
-  const pos = (S.current === epId && S.audio) ? Math.floor(S.audio.currentTime) : posOf(epId);
+  const pos = (S.current === epId && S.audio && isFinite(S.audio.currentTime)) ? Math.floor(S.audio.currentTime) : posOf(epId);
   LS.set(posKeyOf(epId, oldV.id), pos);
   voiceSet(vId);
   if (S.current === epId) {
     const nv = curVoice(ep);
     const a = S.audio;
     const wasPlaying = !a.paused;
-    a.src = nv.audio;
-    a.playbackRate = speedGet();
-    const seek = pos > 0 && pos < Math.max(0, nv.duration - 2) ? pos : 0;
-    seekWhenReady(a, seek, a.src);
+    const seek = (pos > 0 && pos < Math.max(0, nv.duration - 2)) ? pos : 0;
+    loadSource(a, nv.audio, seek);
     savePos(epId, seek);
     recentSet(ep, seek);
     if (wasPlaying) a.play().catch(() => {});
@@ -767,7 +900,7 @@ function switchVoice(epId, vId) {
 function playerToggle(id) {
   const a = ensureAudio();
   if (S.current !== id) { playerLoad(id); return; }
-  if (a.paused) a.play().catch(() => {}); else { a.pause(); savePos(id, Math.floor(a.currentTime)); recentSet(epById(id), a.currentTime); }
+  if (a.paused) a.play().catch(() => {}); else { a.pause(); saveLastPos(); }
 }
 
 function onTime() {
@@ -775,23 +908,9 @@ function onTime() {
   if (!a || !id) return;
   const now = Date.now();
   if (now - S.lastSave > 5000) { S.lastSave = now; savePos(id, Math.floor(a.currentTime)); recentSet(epById(id), a.currentTime); }
-  const dur = epDur(id);
-  if (a.currentTime >= dur * 0.95 && !LS.get(`senpod.done.${id}`, false)) LS.set(`senpod.done.${id}`, true);
-  /* 刷新界面进度 */
-  const pct = (a.currentTime / dur) * 100;
-  const pbBar = $("#pb-progress"); if (pbBar) pbBar.style.width = pct + "%";
-  const pbSub = $("#pb-sub");
-  if (pbSub) pbSub.textContent = (a.readyState < 3 && !a.paused)
-    ? `缓冲中… ${fmtTime(a.currentTime)} / ${fmtTime(dur)}`
-    : `听到 ${fmtTime(a.currentTime)} / ${fmtTime(dur)}`;
-  const pageSlider = $(".seek-slider", app);
-  if (pageSlider && S.viewEp === S.current) {
-    if (!pageSlider.matches(":active")) pageSlider.value = Math.floor(a.currentTime);
-    const cur = $('[data-role="cur"]', app); if (cur) cur.textContent = fmtTime(a.currentTime);
-  }
-  const sheetSlider = $("#sheet-slider"); const sheetCur = $("#sheet-cur");
-  if (sheetSlider && !sheetSlider.matches(":active")) sheetSlider.value = Math.floor(a.currentTime);
-  if (sheetCur) sheetCur.textContent = fmtTime(a.currentTime);
+  const dur = durOf(id);
+  if (dur > 0 && a.currentTime >= dur * 0.95 && !LS.get(`senpod.done.${id}`, false)) LS.set(`senpod.done.${id}`, true);
+  refreshProgressUI();
 }
 
 function onEnded() {
@@ -805,6 +924,7 @@ function onEnded() {
   const { next } = epNeighbors(ep);
   updatePlayButtons();
   if (next) { playerLoad(next.id); }
+  else refreshProgressUI();  // 最后一集播完:进度条归零,不再停在终点
 }
 
 function setSpeed(v) {
@@ -895,7 +1015,17 @@ function buildPlayerDom() {
   $("#sheet-fwd10").addEventListener("click", () => { if (S.audio) S.audio.currentTime = Math.min(epDur(S.current), S.audio.currentTime + 10); });
   $("#sheet-prev").addEventListener("click", () => { const ep = epById(S.current); const p = epNeighbors(ep).prev; if (p) playerLoad(p.id); });
   $("#sheet-next").addEventListener("click", () => { const ep = epById(S.current); const n = epNeighbors(ep).next; if (n) playerLoad(n.id); });
-  $("#sheet-slider").addEventListener("input", e => { if (S.audio) S.audio.currentTime = Number(e.target.value); });
+  bindSeekSlider($("#sheet-slider"), null);  // 面板始终跟随 S.current
+  /* 拖动结束的全局兜底:触屏/鼠标移出滑条松手时 change 可能缺失或滞后 */
+  const scrubEnd = () => {
+    if (!S.scrubbing) return;
+    const slider = S.scrubSlider;
+    endScrub();
+    commitScrub(slider);
+    setTimeout(refreshProgressUI, 0);
+  };
+  window.addEventListener("pointerup", scrubEnd);
+  window.addEventListener("pointercancel", scrubEnd);
   bar.hidden = false;
   return bar;
 }
@@ -906,19 +1036,23 @@ function syncPlayerBar() {
   const ep = epById(S.current);
   const ch = chapterOf(ep);
   const label = epWorldLabel(ep);
+  /* 显示位置:换源挂起的 seek 优先;currentTime 为 0 时必须显示 0,不能回退到旧保存位置 */
+  const t0 = (S.pendingSeek != null && S.pendingSeekToken === S.srcToken)
+    ? S.pendingSeek
+    : (S.audio && isFinite(S.audio.currentTime) ? S.audio.currentTime : posOf(ep.id));
   $("#pb-stamp").textContent = label;
   $("#pb-stamp").dataset.len = String([...label].length);
   $("#pb-name").textContent = ep.title;
-  $("#pb-sub").textContent = `${ch ? ch.title + " · " : ""}听到 ${fmtTime(S.audio?.currentTime || posOf(ep.id))} / ${fmtTime(epDur(ep.id))}`;
+  $("#pb-sub").textContent = `${ch ? ch.title + " · " : ""}听到 ${fmtTime(t0)} / ${fmtTime(durOf(S.current))}`;
   $("#sheet-stamp").textContent = label;
   $("#sheet-stamp").dataset.len = String([...label].length);
   $("#sheet-name").textContent = ep.title;
   $("#sheet-sub").textContent = `${ch ? ch.title + " · " : ""}${ep.points || ""}`;
   $("#sheet-open-ep").setAttribute("href", `#/episode/${ep.id}`);
   const slider = $("#sheet-slider");
-  slider.max = epDur(S.current);
-  slider.value = Math.floor(S.audio?.currentTime || posOf(ep.id));
-  $("#sheet-dur").textContent = fmtTime(epDur(S.current));
+  slider.max = Math.floor(durOf(S.current));
+  slider.value = Math.floor(t0);
+  $("#sheet-dur").textContent = fmtTime(durOf(S.current));
   const sv = $("#sheet-voice");
   const vs = voicesOf(ep);
   if (vs.length > 1) {
