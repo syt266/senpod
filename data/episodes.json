@@ -68,7 +68,7 @@
         {
           "id": "mianhua",
           "title": "第四章 棉花病害",
-          "status": "planned"
+          "status": "live"
         },
         {
           "id": "youliao",
@@ -993,6 +993,116 @@
           "label": "荣老师版",
           "audio": "audio/ep039-ganshu-jingxianchong.mp3",
           "duration": 128
+        }
+      ]
+    },
+    {
+      "id": "ep040",
+      "no": 40,
+      "course": "agri-path",
+      "chapter": "mianhua",
+      "title": "棉花病害总论",
+      "subtitle": "两萎一苗一铃",
+      "latin": "",
+      "points": "考点 139~140",
+      "duration": 115,
+      "audio": "audio/ep040-mianhua-zonglun.mp3",
+      "transcript": "transcripts/html/ep040-mianhua-zonglun.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "荣老师版",
+          "audio": "audio/ep040-mianhua-zonglun.mp3",
+          "duration": 115
+        }
+      ]
+    },
+    {
+      "id": "ep041",
+      "no": 41,
+      "course": "agri-path",
+      "chapter": "mianhua",
+      "title": "棉花苗期病害",
+      "subtitle": "立枯与炭疽怎么分",
+      "latin": "Rhizoctonia solani · Colletotrichum gossypii",
+      "points": "考点 141~148",
+      "duration": 191,
+      "audio": "audio/ep041-miaoqi-binghai.mp3",
+      "transcript": "transcripts/html/ep041-miaoqi-binghai.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "荣老师版",
+          "audio": "audio/ep041-miaoqi-binghai.mp3",
+          "duration": 191
+        }
+      ]
+    },
+    {
+      "id": "ep042",
+      "no": 42,
+      "course": "agri-path",
+      "chapter": "mianhua",
+      "title": "棉花枯萎病",
+      "subtitle": "黄色网纹与黑褐条纹",
+      "latin": "Fusarium oxysporum f.sp. vasinfectum",
+      "points": "考点 149~153",
+      "duration": 184,
+      "audio": "audio/ep042-mianhua-kuwei.mp3",
+      "transcript": "transcripts/html/ep042-mianhua-kuwei.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "荣老师版",
+          "audio": "audio/ep042-mianhua-kuwei.mp3",
+          "duration": 184
+        }
+      ]
+    },
+    {
+      "id": "ep043",
+      "no": 43,
+      "course": "agri-path",
+      "chapter": "mianhua",
+      "title": "棉花黄萎病",
+      "subtitle": "花西瓜皮与微菌核",
+      "latin": "Verticillium dahliae",
+      "points": "考点 154~159",
+      "duration": 155,
+      "audio": "audio/ep043-mianhua-huangwei.mp3",
+      "transcript": "transcripts/html/ep043-mianhua-huangwei.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "荣老师版",
+          "audio": "audio/ep043-mianhua-huangwei.mp3",
+          "duration": 155
+        }
+      ]
+    },
+    {
+      "id": "ep044",
+      "no": 44,
+      "course": "agri-path",
+      "chapter": "mianhua",
+      "title": "棉铃病害",
+      "subtitle": "烂铃三兄弟",
+      "latin": "Colletotrichum · Phytophthora boehmeriae",
+      "points": "考点 160~166",
+      "duration": 188,
+      "audio": "audio/ep044-mianling-binghai.mp3",
+      "transcript": "transcripts/html/ep044-mianling-binghai.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "荣老师版",
+          "audio": "audio/ep044-mianling-binghai.mp3",
+          "duration": 188
         }
       ]
     }
