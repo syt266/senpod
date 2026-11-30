@@ -193,7 +193,15 @@
    "duration": 277,
    "audio": "audio/ep005-lou-gu.mp3",
    "transcript": "transcripts/html/ep005-lou-gu.html",
-   "date": "2026-11-30"
+   "date": "2026-11-30",
+   "voices": [
+    {
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep005-lou-gu.mp3",
+     "duration": 277
+    }
+   ]
   },
   {
    "id": "ep006",
@@ -207,7 +215,15 @@
    "duration": 255,
    "audio": "audio/ep006-qi-cao.mp3",
    "transcript": "transcripts/html/ep006-qi-cao.html",
-   "date": "2026-11-30"
+   "date": "2026-11-30",
+   "voices": [
+    {
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep006-qi-cao.mp3",
+     "duration": 255
+    }
+   ]
   },
   {
    "id": "ep007",
@@ -221,7 +237,15 @@
    "duration": 236,
    "audio": "audio/ep007-jin-zhen-chong.mp3",
    "transcript": "transcripts/html/ep007-jin-zhen-chong.html",
-   "date": "2026-11-30"
+   "date": "2026-11-30",
+   "voices": [
+    {
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep007-jin-zhen-chong.mp3",
+     "duration": 236
+    }
+   ]
   },
   {
    "id": "ep008",
@@ -235,7 +259,15 @@
    "duration": 264,
    "audio": "audio/ep008-xi-jiang-chong.mp3",
    "transcript": "transcripts/html/ep008-xi-jiang-chong.html",
-   "date": "2026-11-30"
+   "date": "2026-11-30",
+   "voices": [
+    {
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep008-xi-jiang-chong.mp3",
+     "duration": 264
+    }
+   ]
   },
   {
    "id": "ep009",
@@ -249,7 +281,15 @@
    "duration": 228,
    "audio": "audio/ep009-nian-chong.mp3",
    "transcript": "transcripts/html/ep009-nian-chong.html",
-   "date": "2026-11-30"
+   "date": "2026-11-30",
+   "voices": [
+    {
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep009-nian-chong.mp3",
+     "duration": 228
+    }
+   ]
   },
   {
    "id": "ep010",
@@ -263,7 +303,15 @@
    "duration": 252,
    "audio": "audio/ep010-mai-ya-mai-zhi-zhu.mp3",
    "transcript": "transcripts/html/ep010-mai-ya-mai-zhi-zhu.html",
-   "date": "2026-11-30"
+   "date": "2026-11-30",
+   "voices": [
+    {
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep010-mai-ya-mai-zhi-zhu.mp3",
+     "duration": 252
+    }
+   ]
   },
   {
    "id": "ep011",
@@ -277,7 +325,15 @@
    "duration": 231,
    "audio": "audio/ep011-dong-ya-fei-huang.mp3",
    "transcript": "transcripts/html/ep011-dong-ya-fei-huang.html",
-   "date": "2026-11-30"
+   "date": "2026-11-30",
+   "voices": [
+    {
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep011-dong-ya-fei-huang.mp3",
+     "duration": 231
+    }
+   ]
   },
   {
    "id": "ep012",
@@ -291,7 +347,15 @@
    "duration": 246,
    "audio": "audio/ep012-yu-mi-ming.mp3",
    "transcript": "transcripts/html/ep012-yu-mi-ming.html",
-   "date": "2026-11-30"
+   "date": "2026-11-30",
+   "voices": [
+    {
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep012-yu-mi-ming.mp3",
+     "duration": 246
+    }
+   ]
   },
   {
    "id": "ep013",
@@ -305,7 +369,15 @@
    "duration": 208,
    "audio": "audio/ep013-mian-ya.mp3",
    "transcript": "transcripts/html/ep013-mian-ya.html",
-   "date": "2026-11-30"
+   "date": "2026-11-30",
+   "voices": [
+    {
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep013-mian-ya.mp3",
+     "duration": 208
+    }
+   ]
   },
   {
    "id": "ep014",
@@ -319,7 +391,15 @@
    "duration": 246,
    "audio": "audio/ep014-mian-mang-chun.mp3",
    "transcript": "transcripts/html/ep014-mian-mang-chun.html",
-   "date": "2026-11-30"
+   "date": "2026-11-30",
+   "voices": [
+    {
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep014-mian-mang-chun.mp3",
+     "duration": 246
+    }
+   ]
   },
   {
    "id": "ep015",
@@ -333,7 +413,15 @@
    "duration": 259,
    "audio": "audio/ep015-mian-ling-chong.mp3",
    "transcript": "transcripts/html/ep015-mian-ling-chong.html",
-   "date": "2026-11-30"
+   "date": "2026-11-30",
+   "voices": [
+    {
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep015-mian-ling-chong.mp3",
+     "duration": 259
+    }
+   ]
   },
   {
    "id": "ep016",
@@ -347,7 +435,15 @@
    "duration": 342,
    "audio": "audio/ep016-zong-lun-dui-bi.mp3",
    "transcript": "transcripts/html/ep016-zong-lun-dui-bi.html",
-   "date": "2026-11-30"
+   "date": "2026-11-30",
+   "voices": [
+    {
+     "id": "main",
+     "label": "杨田版",
+     "audio": "audio/ep016-zong-lun-dui-bi.mp3",
+     "duration": 342
+    }
+   ]
   }
  ]
 }

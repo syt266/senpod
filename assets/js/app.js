@@ -245,8 +245,8 @@ function worldEpCard(ep) {
   const pct = Math.min(100, Math.round(pos / epDur(ep.id) * 100));
   const vs = voicesOf(ep);
   const chips = vs.length > 1
-    ? vs.map(v => `<button class="chip${v.id === curVoice(ep).id ? " active" : ""}" data-voice-chip="${ep.id}:${v.id}">${esc(v.label || "学长版")}</button>`).join("")
-    : `<span class="chip active">${esc(vs[0].label || "学长版")}</span>`;
+    ? vs.map(v => `<button class="chip${v.id === curVoice(ep).id ? " active" : ""}" data-voice-chip="${ep.id}:${v.id}">${esc(v.label || "杨田版")}</button>`).join("")
+    : `<span class="chip active">${esc(vs[0].label || "杨田版")}</span>`;
   return `
   <article class="ep-card px-box">
     ${done ? `<span class="clear-stamp">★ CLEAR</span>` : ""}
