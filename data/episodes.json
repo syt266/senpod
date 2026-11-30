@@ -54,7 +54,7 @@
       "subtitle": "重点中的重点",
       "latin": "Nilaparvata lugens · Sogatella furcifera · Laodelphax striatellus",
       "points": "考点 37~47",
-      "duration": 563,
+      "duration": 561,
       "audio": "audio/ep001-dao-fei-shi.mp3",
       "transcript": "transcripts/html/ep001-dao-fei-shi.html",
       "date": "2026-11-28",
@@ -63,19 +63,19 @@
           "id": "main",
           "label": "杨田版",
           "audio": "audio/ep001-dao-fei-shi.mp3",
-          "duration": 563
+          "duration": 561
         },
         {
           "id": "rongzhi",
           "label": "荣老师版",
           "audio": "audio/ep001-dao-fei-shi-rongzhi.mp3",
-          "duration": 565
+          "duration": 564
         },
         {
           "id": "liudichang",
           "label": "刘DC版",
           "audio": "audio/ep001-dao-fei-shi-liudichang.mp3",
-          "duration": 550
+          "duration": 548
         }
       ]
     },
@@ -156,7 +156,7 @@
       "subtitle": "地下害虫头号战犯",
       "latin": "Agrotis ypsilon · A. segetum · A. tokionis",
       "points": "考点 21~26",
-      "duration": 474,
+      "duration": 471,
       "audio": "audio/ep004-di-lao-hu.mp3",
       "transcript": "transcripts/html/ep004-di-lao-hu.html",
       "date": "2026-11-29",
@@ -165,19 +165,19 @@
           "id": "main",
           "label": "杨田版",
           "audio": "audio/ep004-di-lao-hu.mp3",
-          "duration": 474
+          "duration": 471
         },
         {
           "id": "rongzhi",
           "label": "荣老师版",
           "audio": "audio/ep004-di-lao-hu-rongzhi.mp3",
-          "duration": 475
+          "duration": 473
         },
         {
           "id": "liudichang",
           "label": "刘DC版",
           "audio": "audio/ep004-di-lao-hu-liudichang.mp3",
-          "duration": 464
+          "duration": 469
         }
       ]
     }
