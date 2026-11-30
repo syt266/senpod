@@ -73,17 +73,17 @@
         {
           "id": "youliao",
           "title": "第五章 油料作物病害",
-          "status": "planned"
+          "status": "live"
         },
         {
           "id": "guoshu",
           "title": "第六章 果树病害",
-          "status": "planned"
+          "status": "live"
         },
         {
           "id": "shucai",
           "title": "第七章 蔬菜病害",
-          "status": "planned"
+          "status": "live"
         }
       ],
       "mark": "病"
@@ -1103,6 +1103,710 @@
           "label": "荣老师版",
           "audio": "audio/ep044-mianling-binghai.mp3",
           "duration": 188
+        }
+      ]
+    },
+    {
+      "id": "ep045",
+      "no": 45,
+      "course": "agri-path",
+      "chapter": "youliao",
+      "title": "油料作物病害",
+      "subtitle": "四种作物一张名录",
+      "latin": "",
+      "points": "考点 167~168",
+      "duration": 117,
+      "audio": "audio/ep045-youliao-zonglun.mp3",
+      "transcript": "transcripts/html/ep045-youliao-zonglun.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep045-youliao-zonglun.mp3",
+          "duration": 117
+        }
+      ]
+    },
+    {
+      "id": "ep046",
+      "no": 46,
+      "course": "agri-path",
+      "chapter": "youliao",
+      "title": "油菜菌核病",
+      "subtitle": "鼠粪菌核与绕茎大斑",
+      "latin": "Sclerotinia sclerotiorum",
+      "points": "考点 169~177",
+      "duration": 251,
+      "audio": "audio/ep046-youcai-junhe.mp3",
+      "transcript": "transcripts/html/ep046-youcai-junhe.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep046-youcai-junhe.mp3",
+          "duration": 251
+        }
+      ]
+    },
+    {
+      "id": "ep047",
+      "no": 47,
+      "course": "agri-path",
+      "chapter": "youliao",
+      "title": "油菜病毒病",
+      "subtitle": "蚜虫带来的花叶",
+      "latin": "",
+      "points": "考点 178~182",
+      "duration": 161,
+      "audio": "audio/ep047-youcai-bingdu.mp3",
+      "transcript": "transcripts/html/ep047-youcai-bingdu.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep047-youcai-bingdu.mp3",
+          "duration": 161
+        }
+      ]
+    },
+    {
+      "id": "ep048",
+      "no": 48,
+      "course": "agri-path",
+      "chapter": "youliao",
+      "title": "大豆胞囊线虫病",
+      "subtitle": "火龙秧子与胞囊",
+      "latin": "Heterodera glycines",
+      "points": "考点 183~188",
+      "duration": 166,
+      "audio": "audio/ep048-dadou-baonang.mp3",
+      "transcript": "transcripts/html/ep048-dadou-baonang.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep048-dadou-baonang.mp3",
+          "duration": 166
+        }
+      ]
+    },
+    {
+      "id": "ep049",
+      "no": 49,
+      "course": "agri-path",
+      "chapter": "youliao",
+      "title": "大豆花叶病",
+      "subtitle": "种子带毒与蚜虫接力",
+      "latin": "",
+      "points": "考点 189~192",
+      "duration": 135,
+      "audio": "audio/ep049-dadou-huaye.mp3",
+      "transcript": "transcripts/html/ep049-dadou-huaye.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep049-dadou-huaye.mp3",
+          "duration": 135
+        }
+      ]
+    },
+    {
+      "id": "ep050",
+      "no": 50,
+      "course": "agri-path",
+      "chapter": "youliao",
+      "title": "大豆疫霉根腐与灰斑病",
+      "subtitle": "水淹状与蛙眼斑",
+      "latin": "Phytophthora sojae",
+      "points": "考点 193~194",
+      "duration": 110,
+      "audio": "audio/ep050-dadou-yimei-huiban.mp3",
+      "transcript": "transcripts/html/ep050-dadou-yimei-huiban.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep050-dadou-yimei-huiban.mp3",
+          "duration": 110
+        }
+      ]
+    },
+    {
+      "id": "ep051",
+      "no": 51,
+      "course": "agri-path",
+      "chapter": "youliao",
+      "title": "花生与芝麻",
+      "subtitle": "褐斑黑斑怎么分",
+      "latin": "Macrophomina phaseoli",
+      "points": "考点 195~196",
+      "duration": 103,
+      "audio": "audio/ep051-huasheng-zhima.mp3",
+      "transcript": "transcripts/html/ep051-huasheng-zhima.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep051-huasheng-zhima.mp3",
+          "duration": 103
+        }
+      ]
+    },
+    {
+      "id": "ep052",
+      "no": 52,
+      "course": "agri-path",
+      "chapter": "guoshu",
+      "title": "果树病害",
+      "subtitle": "苹果梨柑橘葡萄桃",
+      "latin": "",
+      "points": "考点 197~198",
+      "duration": 103,
+      "audio": "audio/ep052-guoshu-zonglun.mp3",
+      "transcript": "transcripts/html/ep052-guoshu-zonglun.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep052-guoshu-zonglun.mp3",
+          "duration": 103
+        }
+      ]
+    },
+    {
+      "id": "ep053",
+      "no": 53,
+      "course": "agri-path",
+      "chapter": "guoshu",
+      "title": "苹果树腐烂病",
+      "subtitle": "烂皮病与橘黄孢子角",
+      "latin": "Valsa mali",
+      "points": "考点 199~205",
+      "duration": 180,
+      "audio": "audio/ep053-pingguo-fulan.mp3",
+      "transcript": "transcripts/html/ep053-pingguo-fulan.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep053-pingguo-fulan.mp3",
+          "duration": 180
+        }
+      ]
+    },
+    {
+      "id": "ep054",
+      "no": 54,
+      "course": "agri-path",
+      "chapter": "guoshu",
+      "title": "苹果轮纹病",
+      "subtitle": "枝干长瘤、果实烂成轮纹",
+      "latin": "Botryosphaeria berengeriana",
+      "points": "考点 206~212",
+      "duration": 171,
+      "audio": "audio/ep054-pingguo-lunwen.mp3",
+      "transcript": "transcripts/html/ep054-pingguo-lunwen.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep054-pingguo-lunwen.mp3",
+          "duration": 171
+        }
+      ]
+    },
+    {
+      "id": "ep055",
+      "no": 55,
+      "course": "agri-path",
+      "chapter": "guoshu",
+      "title": "苹果炭疽病",
+      "subtitle": "苦腐、漏斗与四点鉴别",
+      "latin": "Colletotrichum gloeosporioides",
+      "points": "考点 213~215",
+      "duration": 139,
+      "audio": "audio/ep055-pingguo-tanju.mp3",
+      "transcript": "transcripts/html/ep055-pingguo-tanju.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep055-pingguo-tanju.mp3",
+          "duration": 139
+        }
+      ]
+    },
+    {
+      "id": "ep056",
+      "no": 56,
+      "course": "agri-path",
+      "chapter": "guoshu",
+      "title": "梨黑星病",
+      "subtitle": "黑霉、鞋底孢子与疮痂",
+      "latin": "Venturia nashicola",
+      "points": "考点 216~221",
+      "duration": 162,
+      "audio": "audio/ep056-li-heixing.mp3",
+      "transcript": "transcripts/html/ep056-li-heixing.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep056-li-heixing.mp3",
+          "duration": 162
+        }
+      ]
+    },
+    {
+      "id": "ep057",
+      "no": 57,
+      "course": "agri-path",
+      "chapter": "guoshu",
+      "title": "梨锈病",
+      "subtitle": "转主寄生与羊毛丁",
+      "latin": "Gymnosporangium asiaticum",
+      "points": "考点 222~227",
+      "duration": 177,
+      "audio": "audio/ep057-li-xiu.mp3",
+      "transcript": "transcripts/html/ep057-li-xiu.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep057-li-xiu.mp3",
+          "duration": 177
+        }
+      ]
+    },
+    {
+      "id": "ep058",
+      "no": 58,
+      "course": "agri-path",
+      "chapter": "guoshu",
+      "title": "柑橘溃疡病",
+      "subtitle": "火山口与黄晕",
+      "latin": "Xanthomonas axonopodis",
+      "points": "考点 228~233",
+      "duration": 186,
+      "audio": "audio/ep058-ganju-kuiyang.mp3",
+      "transcript": "transcripts/html/ep058-ganju-kuiyang.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep058-ganju-kuiyang.mp3",
+          "duration": 186
+        }
+      ]
+    },
+    {
+      "id": "ep059",
+      "no": 59,
+      "course": "agri-path",
+      "chapter": "guoshu",
+      "title": "柑橘疮痂病",
+      "subtitle": "瘌头疤与钉子果",
+      "latin": "Elsinoe fawcettii",
+      "points": "考点 234~237",
+      "duration": 141,
+      "audio": "audio/ep059-ganju-chuangjia.mp3",
+      "transcript": "transcripts/html/ep059-ganju-chuangjia.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep059-ganju-chuangjia.mp3",
+          "duration": 141
+        }
+      ]
+    },
+    {
+      "id": "ep060",
+      "no": 60,
+      "course": "agri-path",
+      "chapter": "guoshu",
+      "title": "柑橘黄龙病",
+      "subtitle": "红鼻果与木虱",
+      "latin": "Liberobacter asiaticum",
+      "points": "考点 238~243",
+      "duration": 161,
+      "audio": "audio/ep060-ganju-huanglong.mp3",
+      "transcript": "transcripts/html/ep060-ganju-huanglong.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep060-ganju-huanglong.mp3",
+          "duration": 161
+        }
+      ]
+    },
+    {
+      "id": "ep061",
+      "no": 61,
+      "course": "agri-path",
+      "chapter": "guoshu",
+      "title": "葡萄霜霉病",
+      "subtitle": "多角形斑与白霜",
+      "latin": "Plasmopara viticola",
+      "points": "考点 244~249",
+      "duration": 144,
+      "audio": "audio/ep061-putao-shuangmei.mp3",
+      "transcript": "transcripts/html/ep061-putao-shuangmei.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep061-putao-shuangmei.mp3",
+          "duration": 144
+        }
+      ]
+    },
+    {
+      "id": "ep062",
+      "no": 62,
+      "course": "agri-path",
+      "chapter": "guoshu",
+      "title": "葡萄黑痘病",
+      "subtitle": "鸟眼斑与疮痂",
+      "latin": "Elsinoe ampelina",
+      "points": "考点 250~254",
+      "duration": 147,
+      "audio": "audio/ep062-putao-heidou.mp3",
+      "transcript": "transcripts/html/ep062-putao-heidou.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep062-putao-heidou.mp3",
+          "duration": 147
+        }
+      ]
+    },
+    {
+      "id": "ep063",
+      "no": 63,
+      "course": "agri-path",
+      "chapter": "guoshu",
+      "title": "桃缩叶病",
+      "subtitle": "一年只侵染一次",
+      "latin": "Taphrina deformans",
+      "points": "考点 255~260",
+      "duration": 158,
+      "audio": "audio/ep063-tao-suoye.mp3",
+      "transcript": "transcripts/html/ep063-tao-suoye.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep063-tao-suoye.mp3",
+          "duration": 158
+        }
+      ]
+    },
+    {
+      "id": "ep064",
+      "no": 64,
+      "course": "agri-path",
+      "chapter": "shucai",
+      "title": "蔬菜病害",
+      "subtitle": "三大科与十字花科三病",
+      "latin": "",
+      "points": "考点 261~262",
+      "duration": 109,
+      "audio": "audio/ep064-shucai-zonglun.mp3",
+      "transcript": "transcripts/html/ep064-shucai-zonglun.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep064-shucai-zonglun.mp3",
+          "duration": 109
+        }
+      ]
+    },
+    {
+      "id": "ep065",
+      "no": 65,
+      "course": "agri-path",
+      "chapter": "shucai",
+      "title": "十字花科霜霉病",
+      "subtitle": "干叶子与龙头状",
+      "latin": "Peronospora parasitica",
+      "points": "考点 263~270",
+      "duration": 200,
+      "audio": "audio/ep065-shuangkong-shuangmei.mp3",
+      "transcript": "transcripts/html/ep065-shuangkong-shuangmei.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep065-shuangkong-shuangmei.mp3",
+          "duration": 200
+        }
+      ]
+    },
+    {
+      "id": "ep066",
+      "no": 66,
+      "course": "agri-path",
+      "chapter": "shucai",
+      "title": "十字花科软腐病",
+      "subtitle": "黏滑、恶臭、一碰就倒",
+      "latin": "Pectobacterium carotovorum",
+      "points": "考点 271~275",
+      "duration": 154,
+      "audio": "audio/ep066-shuangkong-ruanfu.mp3",
+      "transcript": "transcripts/html/ep066-shuangkong-ruanfu.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep066-shuangkong-ruanfu.mp3",
+          "duration": 154
+        }
+      ]
+    },
+    {
+      "id": "ep067",
+      "no": 67,
+      "course": "agri-path",
+      "chapter": "shucai",
+      "title": "茄科灰霉病",
+      "subtitle": "V 字斑与鬼点",
+      "latin": "Botrytis cinerea",
+      "points": "考点 276~281",
+      "duration": 152,
+      "audio": "audio/ep067-qieke-huimei.mp3",
+      "transcript": "transcripts/html/ep067-qieke-huimei.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep067-qieke-huimei.mp3",
+          "duration": 152
+        }
+      ]
+    },
+    {
+      "id": "ep068",
+      "no": 68,
+      "course": "agri-path",
+      "chapter": "shucai",
+      "title": "茄科青枯病",
+      "subtitle": "青枯、喷菌与污白粘液",
+      "latin": "Ralstonia solanacearum",
+      "points": "考点 282~287",
+      "duration": 169,
+      "audio": "audio/ep068-qieke-qingku.mp3",
+      "transcript": "transcripts/html/ep068-qieke-qingku.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep068-qieke-qingku.mp3",
+          "duration": 169
+        }
+      ]
+    },
+    {
+      "id": "ep069",
+      "no": 69,
+      "course": "agri-path",
+      "chapter": "shucai",
+      "title": "番茄病毒病",
+      "subtitle": "花叶、蕨叶、条斑",
+      "latin": "",
+      "points": "考点 288~293",
+      "duration": 156,
+      "audio": "audio/ep069-fanqie-bingdu.mp3",
+      "transcript": "transcripts/html/ep069-fanqie-bingdu.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep069-fanqie-bingdu.mp3",
+          "duration": 156
+        }
+      ]
+    },
+    {
+      "id": "ep070",
+      "no": 70,
+      "course": "agri-path",
+      "chapter": "shucai",
+      "title": "番茄早疫病与叶霉病",
+      "subtitle": "轮纹斑与黑毛",
+      "latin": "Alternaria solani",
+      "points": "考点 294~295",
+      "duration": 137,
+      "audio": "audio/ep070-fanqie-zaoyi-yemei.mp3",
+      "transcript": "transcripts/html/ep070-fanqie-zaoyi-yemei.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep070-fanqie-zaoyi-yemei.mp3",
+          "duration": 137
+        }
+      ]
+    },
+    {
+      "id": "ep071",
+      "no": 71,
+      "course": "agri-path",
+      "chapter": "shucai",
+      "title": "茄子黄萎病",
+      "subtitle": "半边疯与深褐维管束",
+      "latin": "Verticillium dahliae",
+      "points": "考点 296~299",
+      "duration": 180,
+      "audio": "audio/ep071-qiezi-huangwei.mp3",
+      "transcript": "transcripts/html/ep071-qiezi-huangwei.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep071-qiezi-huangwei.mp3",
+          "duration": 180
+        }
+      ]
+    },
+    {
+      "id": "ep072",
+      "no": 72,
+      "course": "agri-path",
+      "chapter": "shucai",
+      "title": "辣椒疫病",
+      "subtitle": "缢缩的茎基与白色软腐",
+      "latin": "Phytophthora capsici",
+      "points": "考点 300~305",
+      "duration": 201,
+      "audio": "audio/ep072-lajiao-yibing.mp3",
+      "transcript": "transcripts/html/ep072-lajiao-yibing.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep072-lajiao-yibing.mp3",
+          "duration": 201
+        }
+      ]
+    },
+    {
+      "id": "ep073",
+      "no": 73,
+      "course": "agri-path",
+      "chapter": "shucai",
+      "title": "瓜类枯萎病",
+      "subtitle": "死藤与粉红霉层",
+      "latin": "Fusarium oxysporum",
+      "points": "考点 306~310",
+      "duration": 192,
+      "audio": "audio/ep073-gualei-kuiwei.mp3",
+      "transcript": "transcripts/html/ep073-gualei-kuiwei.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep073-gualei-kuiwei.mp3",
+          "duration": 192
+        }
+      ]
+    },
+    {
+      "id": "ep074",
+      "no": 74,
+      "course": "agri-path",
+      "chapter": "shucai",
+      "title": "黄瓜疫病",
+      "subtitle": "采瓜季的突然暴发",
+      "latin": "Phytophthora drechsleri",
+      "points": "考点 311",
+      "duration": 171,
+      "audio": "audio/ep074-huanggua-yibing.mp3",
+      "transcript": "transcripts/html/ep074-huanggua-yibing.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep074-huanggua-yibing.mp3",
+          "duration": 171
+        }
+      ]
+    },
+    {
+      "id": "ep075",
+      "no": 75,
+      "course": "agri-path",
+      "chapter": "shucai",
+      "title": "蔬菜根结线虫病",
+      "subtitle": "根上的串珠与柠檬形雌虫",
+      "latin": "Meloidogyne spp.",
+      "points": "考点 312~321",
+      "duration": 273,
+      "audio": "audio/ep075-genjie-xianchong.mp3",
+      "transcript": "transcripts/html/ep075-genjie-xianchong.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep075-genjie-xianchong.mp3",
+          "duration": 273
+        }
+      ]
+    },
+    {
+      "id": "ep076",
+      "no": 76,
+      "course": "agri-path",
+      "chapter": "shucai",
+      "title": "菜豆细菌性疫病",
+      "subtitle": "火疫与黄晕",
+      "latin": "Xanthomonas axonopodis pv. phaseoli",
+      "points": "考点 322~324",
+      "duration": 180,
+      "audio": "audio/ep076-caidou-xiyi.mp3",
+      "transcript": "transcripts/html/ep076-caidou-xiyi.html",
+      "date": "2026-11-30",
+      "voices": [
+        {
+          "id": "main",
+          "label": "刘DC版",
+          "audio": "audio/ep076-caidou-xiyi.mp3",
+          "duration": 180
         }
       ]
     }
