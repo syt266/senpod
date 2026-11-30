@@ -109,9 +109,40 @@ function parseHash() {
   return { seg, query };
 }
 
+/* ---------- 返回按钮(顶栏常驻) ---------- */
+/* 站内点过链接 → 浏览器历史里就有上一页,直接 history.back();
+   直接从分享链接打开、没有上一页 → 按信息架构退一级(单集/章→课程,课程/搜索→首页)。 */
+const BACK_LANDING = location.hash || "#/";
+let inAppNav = false;
+
+function parentHash() {
+  const { seg } = parseHash();
+  if ((seg[0] === "episode" || seg[0] === "chapter") && course()) return `#/course/${course().id}`;
+  return "#/";
+}
+
+function setBackVisible(show) {
+  const btn = $("#back-btn");
+  if (btn) btn.hidden = !show;
+}
+
+function initBackButton() {
+  const btn = $("#back-btn");
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    if (inAppNav) history.back();
+    else location.hash = parentHash();
+  });
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a && a.getAttribute("href") !== location.hash) inAppNav = true;
+  });
+}
+
 function render() {
   const { seg, query } = parseHash();
   S.viewEp = null;
+  if ((location.hash || "#/") === BACK_LANDING) inAppNav = false;
   const key = location.hash;
   window.scrollTo({ top: 0, behavior: lastRouteKey === key ? "auto" : "auto" });
   lastRouteKey = key;
@@ -130,6 +161,7 @@ function render() {
 /* ---------- 首页 ---------- */
 
 function renderHome() {
+  setBackVisible(false);
   document.title = "简听大学 · 在耳机里上大学";
   const c = course();
   const liveChapters = c.chapters.filter(ch => epsOfChapter(ch.id).length > 0);
@@ -262,6 +294,7 @@ function bindResumeCards() {
 function renderCourse(cid) {
   const c = course();
   if (c.id !== cid) return renderHome();
+  setBackVisible(true);
   document.title = `${c.title} · 简听大学`;
   const recent = recentGet();
   const recentEp = recent ? epById(recent.epId) : null;
@@ -276,7 +309,7 @@ function renderCourse(cid) {
 
   app.innerHTML = `
     <div class="page-head">
-      <a class="crumb" href="#/">简听大学 /</a>
+      <a class="crumb plate" href="#/">简听大学 /</a>
       <div class="head-row">
         <h1>${esc(c.title)}</h1>
         ${c.term ? `<span class="course-badge">${esc(c.term)}</span>` : ""}
@@ -332,12 +365,13 @@ function chapterCard(ch) {
 function renderChapter(cid) {
   const ch = chapterById(cid);
   if (!ch) return renderHome();
+  setBackVisible(true);
   document.title = `${ch.title} · ${course().title} · 简听大学`;
   const eps = epsOfChapter(cid);
   const done = eps.filter(e => doneOf(e.id)).length;
   app.innerHTML = `
     <div class="page-head">
-      <a class="crumb" href="#/course/${course().id}">${esc(course().title)} /</a>
+      <a class="crumb plate" href="#/course/${course().id}">${esc(course().title)} /</a>
       <h1><span class="world-tag">WORLD ${worldNoOf(ch)}</span> ${esc(ch.title)}</h1>
       <p class="sub">${done}/${eps.length} 已听 · 每虫一集,逐个击破</p>
     </div>
@@ -375,6 +409,7 @@ function bindEpRows() {}
 function renderEpisode(id) {
   const ep = epById(id);
   if (!ep) return renderHome();
+  setBackVisible(true);
   S.viewEp = id;
   const ch = chapterOf(ep);
   document.title = `${ep.title} · ${ch ? ch.title : ""} · 简听大学`;
@@ -387,7 +422,7 @@ function renderEpisode(id) {
 
   app.innerHTML = `
     <div class="page-head">
-      <a class="crumb" href="#/chapter/${ch ? ch.id : ""}">‹ ${esc(ch ? ch.title : "")}</a>
+      <a class="crumb plate" href="#/course/${course().id}">‹ ${esc(course().title)}</a>
     </div>
     <div class="ep-head">
       ${stampSvg(ep.no)}
@@ -568,10 +603,11 @@ async function loadTranscriptForSearch(ep) {
 }
 
 function renderSearch(initialQ) {
+  setBackVisible(true);
   document.title = "搜索 · 简听大学";
   app.innerHTML = `
     <div class="page-head">
-      <a class="crumb" href="#/">简听大学 /</a>
+      <a class="crumb plate" href="#/">简听大学 /</a>
       <h1>翻一翻</h1>
       <p class="sub">搜标题、拉丁名、考点,也搜全部文稿原文</p>
     </div>
@@ -937,6 +973,7 @@ async function boot() {
     applyGlass();
   }
   window.addEventListener("hashchange", () => { render(); closeSheet(); });
+  initBackButton();
   render();
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register("sw.js").catch(() => {});

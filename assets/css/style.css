@@ -122,7 +122,6 @@ button { font-family: inherit; }
   flex: none; user-select: none;
 }
 .stamp svg { width: 100%; height: 100%; }
-.seal-text { font-family: var(--pixel); font-weight: 400; fill: var(--accent-text); }
 
 /* 重点高亮:明黄荧光块 */
 .hl, .notes strong, .notes mark {
@@ -171,9 +170,17 @@ button { font-family: inherit; }
   border-bottom: 4px solid var(--ink);
 }
 
+.topbar-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.back-btn { flex: none; }
+.back-btn[hidden] { display: none; }
+
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.brand-seal { width: 36px; height: 36px; display: block; }
-.brand-seal rect { fill: var(--accent); }
+.brand-seal {
+  width: 36px; height: 36px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  border: 3px solid var(--ink); background: var(--accent);
+}
+.brand-seal svg { width: 100%; height: 100%; display: block; }
 .brand-words { display: flex; flex-direction: column; line-height: 1.5; }
 .brand-words strong { font-size: 12px; letter-spacing: 0.08em; }
 .brand-words small { font-size: 12px; color: var(--ink-3); letter-spacing: 0.14em; }
@@ -785,10 +792,12 @@ button { font-family: inherit; }
   background: var(--panel);
 }
 .foot-seal {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 30px; height: 30px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; flex: none;
   border: 3px solid var(--ink); background: var(--yellow); color: #111;
-  font-size: 12px;
+  font-size: 12px; line-height: 1; letter-spacing: 0;
+  writing-mode: vertical-rl; text-orientation: upright;
+  -webkit-font-smoothing: none;
 }
 
 /* ---------- 响应式 ---------- */

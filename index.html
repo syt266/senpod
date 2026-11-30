@@ -33,15 +33,26 @@
 <a class="skip" href="#app">跳到正文</a>
 
 <header class="topbar" id="topbar">
-  <a class="brand" href="#/">
-    <span class="brand-seal" aria-hidden="true">
-      <svg viewBox="0 0 44 44" focusable="false"><rect x="3" y="3" width="38" height="38"/><text x="22" y="29" text-anchor="middle" class="seal-text">简</text></svg>
-    </span>
-    <span class="brand-words">
-      <strong>简听大学</strong>
-      <small>SENPOD · 在耳机里上大学</small>
-    </span>
-  </a>
+  <div class="topbar-main">
+    <button class="icon-btn back-btn" id="back-btn" type="button" aria-label="返回上一页" title="返回" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10.5 5.5L4 12l6.5 6.5"/></svg>
+    </button>
+    <a class="brand" href="#/">
+      <span class="brand-seal" aria-hidden="true">
+        <svg viewBox="0 0 10 10" focusable="false" role="presentation">
+          <rect x="3" y="1" width="4" height="1" fill="var(--accent-text)"/>
+          <rect x="2" y="2" width="1" height="2" fill="var(--accent-text)"/>
+          <rect x="7" y="2" width="1" height="2" fill="var(--accent-text)"/>
+          <rect x="1" y="4" width="2" height="3" fill="var(--yellow)"/>
+          <rect x="7" y="4" width="2" height="3" fill="var(--yellow)"/>
+        </svg>
+      </span>
+      <span class="brand-words">
+        <strong>简听大学</strong>
+        <small>SENPOD · 在耳机里上大学</small>
+      </span>
+    </a>
+  </div>
   <nav class="topbar-actions">
     <label class="glass-ctl">透明度<input type="range" id="glassRange" min="1" max="100" value="73" aria-label="卡片透明度"><b id="glassVal">73%</b></label>
     <a href="#/search" class="icon-btn" id="search-btn" aria-label="搜索文稿与考点">
